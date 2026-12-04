@@ -1,0 +1,35 @@
+{
+  "id": "01-foundry-gray-iron-a48",
+  "name": "ASTM A48 Class 30 Gray Iron Charge Mix",
+  "vertical": "foundry",
+  "standardRef": "ASTM A48 Class 30 / Cupola & Induction Furnace Melt Spec",
+  "unit": "USD/t",
+  "description": "Minimize raw charge material cost per metric ton of liquid gray iron subject to mass balance and C/Si/Mn/S/P target chemistry limits.",
+  "naiveBaselineCost": 434.5,
+  "variables": [
+    { "name": "Pig Iron (Foundry Grade)", "cost": 520, "min": 0.1, "max": 0.45 },
+    { "name": "Steel Scrap (Busheling)", "cost": 340, "min": 0.15, "max": 0.55 },
+    { "name": "Gray Iron Returns (Sprue/Riser)", "cost": 365, "min": 0.2, "max": 0.45 },
+    { "name": "Cast Iron Borings Briquettes", "cost": 310, "min": 0.0, "max": 0.12 },
+    { "name": "Synthetic Graphite Carburizer", "cost": 1380, "min": 0.0, "max": 0.04 },
+    { "name": "Ferrosilicon FeSi-75", "cost": 1620, "min": 0.0, "max": 0.03 },
+    { "name": "Ferromanganese FeMn-HC", "cost": 1450, "min": 0.0, "max": 0.02 }
+  ],
+  "eqConstraints": [
+    {
+      "name": "Total Charge Mass Balance (= 1.0 t/t)",
+      "coeffs": [1, 1, 1, 1, 1, 1, 1],
+      "rhs": 1.0
+    }
+  ],
+  "leConstraints": [
+    { "name": "Carbon Max (<= 3.45%)", "coeffs": [4.2, 0.15, 3.35, 3.3, 98.5, 0.1, 6.5], "rhs": 3.45 },
+    { "name": "Carbon Min (>= 3.25%)", "coeffs": [-4.2, -0.15, -3.35, -3.3, -98.5, -0.1, -6.5], "rhs": -3.25 },
+    { "name": "Silicon Max (<= 2.30%)", "coeffs": [2.1, 0.1, 2.15, 2.05, 0.2, 75.0, 1.2], "rhs": 2.3 },
+    { "name": "Silicon Min (>= 2.00%)", "coeffs": [-2.1, -0.1, -2.15, -2.05, -0.2, -75.0, -1.2], "rhs": -2.0 },
+    { "name": "Manganese Max (<= 0.85%)", "coeffs": [0.55, 0.45, 0.7, 0.65, 0.0, 0.2, 76.0], "rhs": 0.85 },
+    { "name": "Manganese Min (>= 0.60%)", "coeffs": [-0.55, -0.45, -0.7, -0.65, 0.0, -0.2, -76.0], "rhs": -0.6 },
+    { "name": "Sulfur Max (<= 0.10%)", "coeffs": [0.025, 0.03, 0.08, 0.095, 0.05, 0.02, 0.03], "rhs": 0.1 },
+    { "name": "Phosphorus Max (<= 0.12%)", "coeffs": [0.06, 0.02, 0.08, 0.09, 0.01, 0.04, 0.2], "rhs": 0.12 }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "04-feed-broiler-grower",
+  "name": "NRC Least-Cost Broiler Grower Ration",
+  "vertical": "feed",
+  "standardRef": "NRC Poultry Nutrition / Commercial Broiler Grower Phase Spec",
+  "unit": "USD/t",
+  "description": "Minimize feed ration formulation cost per metric ton subject to metabolizable energy, crude protein, digestible amino acid floors, Ca/AvP balance, and crude fiber limit.",
+  "naiveBaselineCost": 378.0,
+  "variables": [
+    { "name": "Yellow Dent Corn", "cost": 235, "min": 0.35, "max": 0.72 },
+    { "name": "Soybean Meal 48%", "cost": 465, "min": 0.15, "max": 0.38 },
+    { "name": "Wheat Middlings", "cost": 195, "min": 0.0, "max": 0.15 },
+    { "name": "Corn Gluten Meal 60%", "cost": 640, "min": 0.0, "max": 0.08 },
+    { "name": "Soybean Oil", "cost": 1120, "min": 0.005, "max": 0.05 },
+    { "name": "Limestone (38% Ca)", "cost": 68, "min": 0.0, "max": 0.025 },
+    { "name": "Dicalcium Phosphate", "cost": 690, "min": 0.0, "max": 0.025 },
+    { "name": "Amino/Salt/Vitamin Premix", "cost": 1950, "min": 0.008, "max": 0.015 }
+  ],
+  "eqConstraints": [
+    {
+      "name": "Ration Mass Balance (= 1.0 t/t)",
+      "coeffs": [1, 1, 1, 1, 1, 1, 1, 1],
+      "rhs": 1.0
+    }
+  ],
+  "leConstraints": [
+    { "name": "ME Min (>= 3050 kcal/kg)", "coeffs": [-3350, -2440, -2050, -3720, -8800, 0, 0, 0], "rhs": -3050 },
+    { "name": "Crude Protein Min (>= 20.0%)", "coeffs": [-8.5, -48.0, -16.0, -60.0, 0, 0, 0, -25.0], "rhs": -20.0 },
+    { "name": "Lysine Min (>= 1.12%)", "coeffs": [-0.26, -2.96, -0.66, -1.02, 0, 0, 0, -18.0], "rhs": -1.12 },
+    { "name": "Methionine Min (>= 0.46%)", "coeffs": [-0.18, -0.67, -0.25, -1.48, 0, 0, 0, -12.0], "rhs": -0.46 },
+    { "name": "Calcium Max (<= 1.00%)", "coeffs": [0.02, 0.27, 0.12, 0.05, 0, 38.0, 22.0, 0], "rhs": 1.0 },
+    { "name": "Calcium Min (>= 0.84%)", "coeffs": [-0.02, -0.27, -0.12, -0.05, 0, -38.0, -22.0, 0], "rhs": -0.84 },
+    { "name": "Available Phosphorus Min (>= 0.42%)", "coeffs": [-0.08, -0.22, -0.3, -0.14, 0, 0, -18.5, 0], "rhs": -0.42 },
+    { "name": "Crude Fiber Max (<= 4.50%)", "coeffs": [2.2, 3.4, 7.8, 1.5, 0, 0, 0, 0], "rhs": 4.5 }
+  ]
+}

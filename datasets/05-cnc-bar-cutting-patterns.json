@@ -1,0 +1,29 @@
+{
+  "id": "05-cnc-bar-cutting-patterns",
+  "name": "1D Stainless Bar Stock Cutting-Stock LP Relaxation",
+  "vertical": "cnc",
+  "standardRef": "Gilmore-Gomory 1D Cutting-Stock LP Relaxation (6000mm Raw Bar)",
+  "unit": "USD/batch",
+  "description": "Minimize total 6000mm stainless bar stock procurement cost ($145/bar) across 11 feasible cutting patterns to fulfill required job lengths (2100mm x45, 1650mm x60, 1150mm x80, 750mm x95).",
+  "naiveBaselineCost": 10295.0,
+  "variables": [
+    { "name": "P1 [2x2100 + 1x1650]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P2 [2x2100 + 1x1150]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P3 [2x2100 + 2x750]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P4 [1x2100 + 2x1650]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P5 [1x2100 + 1x1650 + 1x1150 + 1x750]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P6 [1x2100 + 3x1150]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P7 [3x1650 + 1x750]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P8 [2x1650 + 2x1150]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P9 [1x1650 + 3x1150 + 1x750]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P10 [5x1150]", "cost": 145, "min": 0, "max": 200 },
+    { "name": "P11 [8x750]", "cost": 145, "min": 0, "max": 200 }
+  ],
+  "eqConstraints": [],
+  "leConstraints": [
+    { "name": "Demand 2100mm (>= 45 pcs)", "coeffs": [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 0], "rhs": -45 },
+    { "name": "Demand 1650mm (>= 60 pcs)", "coeffs": [-1, 0, 0, -2, -1, 0, -3, -2, -1, 0, 0], "rhs": -60 },
+    { "name": "Demand 1150mm (>= 80 pcs)", "coeffs": [0, -1, 0, 0, -1, -3, 0, -2, -3, -5, 0], "rhs": -80 },
+    { "name": "Demand 750mm (>= 95 pcs)", "coeffs": [0, 0, -2, 0, -1, 0, -1, 0, -1, 0, -8], "rhs": -95 }
+  ]
+}

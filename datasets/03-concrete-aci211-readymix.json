@@ -1,0 +1,32 @@
+{
+  "id": "03-concrete-aci211-readymix",
+  "name": "ACI 211.1 35 MPa Ready-Mix Concrete Proportioning",
+  "vertical": "concrete",
+  "standardRef": "ACI 211.1 / ASTM C94 Absolute Volume Mix Design",
+  "unit": "USD/m3",
+  "description": "Minimize raw material cost per cubic meter of concrete subject to absolute volume yield (980 L excluding 2% air), w/cm ratio limit, minimum binder, SCM caps, and fine aggregate ratio.",
+  "naiveBaselineCost": 92.5,
+  "variables": [
+    { "name": "OPC Type I/II Cement (kg/m3)", "cost": 0.145, "min": 220, "max": 450 },
+    { "name": "Class F Fly Ash (kg/m3)", "cost": 0.072, "min": 0, "max": 140 },
+    { "name": "GGBS Slag Cement (kg/m3)", "cost": 0.095, "min": 0, "max": 160 },
+    { "name": "Mixing Water (kg/m3)", "cost": 0.002, "min": 155, "max": 175 },
+    { "name": "Natural River Sand (kg/m3)", "cost": 0.028, "min": 550, "max": 950 },
+    { "name": "20mm Crushed Granite (kg/m3)", "cost": 0.024, "min": 850, "max": 1250 }
+  ],
+  "eqConstraints": [
+    {
+      "name": "Absolute Volume Yield (= 980 L/m3, 2% Air)",
+      "coeffs": [0.317460317, 0.434782609, 0.344827586, 1.0, 0.380228137, 0.373134328],
+      "rhs": 980.0
+    }
+  ],
+  "leConstraints": [
+    { "name": "Water-to-Binder Ratio Max (<= 0.45)", "coeffs": [-0.45, -0.45, -0.45, 1.0, 0, 0], "rhs": 0 },
+    { "name": "Total Cementitious Binder Min (>= 360 kg/m3)", "coeffs": [-1, -1, -1, 0, 0, 0], "rhs": -360 },
+    { "name": "Total SCM Replacement Max (<= 40%)", "coeffs": [-0.4, 0.6, 0.6, 0, 0, 0], "rhs": 0 },
+    { "name": "Fly Ash Replacement Max (<= 25%)", "coeffs": [-0.25, 0.75, -0.25, 0, 0, 0], "rhs": 0 },
+    { "name": "Fine-to-Total Aggregate Ratio Min (>= 0.38)", "coeffs": [0, 0, 0, 0, -0.62, 0.38], "rhs": 0 },
+    { "name": "Fine-to-Total Aggregate Ratio Max (<= 0.46)", "coeffs": [0, 0, 0, 0, 0.54, -0.46], "rhs": 0 }
+  ]
+}

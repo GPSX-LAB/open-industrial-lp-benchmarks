@@ -1,0 +1,32 @@
+{
+  "id": "02-coal-thermal-blend",
+  "name": "Multi-Seam Utility Thermal Coal Blend",
+  "vertical": "coal",
+  "standardRef": "ASTM D388 / ISO 11760 Utility Boiler Coal Spec",
+  "unit": "USD/t",
+  "description": "Minimize blended coal stockpile cost per metric ton subject to calorific value floor, ash, sulfur, volatile matter window, and total moisture cap.",
+  "naiveBaselineCost": 112.4,
+  "variables": [
+    { "name": "Seam A (High-CV Low-Ash)", "cost": 128, "min": 0.05, "max": 0.6 },
+    { "name": "Seam B (Mid-CV Domestic)", "cost": 96, "min": 0.0, "max": 0.6 },
+    { "name": "Seam C (High-VM Economical)", "cost": 84, "min": 0.0, "max": 0.4 },
+    { "name": "Seam D (Low-Sulfur Sub-Bituminous)", "cost": 89, "min": 0.0, "max": 0.35 },
+    { "name": "Seam E (Washed Anthracite Blend)", "cost": 142, "min": 0.0, "max": 0.25 },
+    { "name": "Seam F (High-Sulfur Value Stock)", "cost": 76, "min": 0.0, "max": 0.25 }
+  ],
+  "eqConstraints": [
+    {
+      "name": "Blend Mass Balance (= 1.0 t/t)",
+      "coeffs": [1, 1, 1, 1, 1, 1],
+      "rhs": 1.0
+    }
+  ],
+  "leConstraints": [
+    { "name": "GCV Min (>= 5650 kcal/kg)", "coeffs": [-6600, -5750, -5150, -5250, -6950, -5600], "rhs": -5650 },
+    { "name": "Ash Max (<= 13.0%)", "coeffs": [8.5, 13.5, 16.5, 9.2, 10.0, 14.8], "rhs": 13.0 },
+    { "name": "Sulfur Max (<= 0.72%)", "coeffs": [0.42, 0.68, 0.95, 0.32, 0.55, 1.45], "rhs": 0.72 },
+    { "name": "Volatile Matter Max (<= 31.5%)", "coeffs": [26.0, 28.5, 34.0, 35.5, 9.5, 30.0], "rhs": 31.5 },
+    { "name": "Volatile Matter Min (>= 25.0%)", "coeffs": [-26.0, -28.5, -34.0, -35.5, -9.5, -30.0], "rhs": -25.0 },
+    { "name": "Total Moisture Max (<= 11.5%)", "coeffs": [8.0, 10.5, 13.0, 15.5, 7.0, 11.0], "rhs": 11.5 }
+  ]
+}
