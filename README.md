@@ -54,6 +54,21 @@ Measured locally over 50 timed iterations per dataset after one warm-up run. Bot
 
 On small matrices with 6 to 11 variables, `scipy.optimize.linprog` spends ~0.15 ms in Python-to-C++ array marshaling, while the V8 JS tableau completes 9 to 22 pivots in-heap. Max constraint violation across all five optimal solutions is `<= 4.55e-13`, and max objective relative difference against SciPy HiGHS is `3.39e-16`.
 
+<details>
+<summary>Preview 5-Slide Visual Briefs (click to expand)</summary>
+
+| Industry | Problem Overview (Slide 1) | Cost Impact vs Baseline (Slide 5) |
+| :--- | :---: | :---: |
+| **Foundry (`01`)** | <img src="./docs/assets/slides/01-foundry/slide-01.png" width="340" alt="Foundry Slide 1" /> | <img src="./docs/assets/slides/01-foundry/slide-05.png" width="340" alt="Foundry Slide 5" /> |
+| **Coal (`02`)** | <img src="./docs/assets/slides/02-coal/slide-01.png" width="340" alt="Coal Slide 1" /> | <img src="./docs/assets/slides/02-coal/slide-05.png" width="340" alt="Coal Slide 5" /> |
+| **Concrete (`03`)** | <img src="./docs/assets/slides/03-concrete/slide-01.png" width="340" alt="Concrete Slide 1" /> | <img src="./docs/assets/slides/03-concrete/slide-05.png" width="340" alt="Concrete Slide 5" /> |
+| **Feed (`04`)** | <img src="./docs/assets/slides/04-feed/slide-01.png" width="340" alt="Feed Slide 1" /> | <img src="./docs/assets/slides/04-feed/slide-05.png" width="340" alt="Feed Slide 5" /> |
+| **CNC (`05`)** | <img src="./docs/assets/slides/05-cnc/slide-01.png" width="340" alt="CNC Slide 1" /> | <img src="./docs/assets/slides/05-cnc/slide-05.png" width="340" alt="CNC Slide 5" /> |
+
+Full 5-slide interactive carousels for all five benchmarks are available in the [English Live Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) and [中文在线运行页](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html).
+
+</details>
+
 ---
 
 ## Run Online or Locally

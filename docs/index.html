@@ -143,11 +143,18 @@
         <div class="panel-header">
           <div>
             <h2>5-Slide Visual Walkthrough</h2>
-            <p class="panel-hint">Concise visual brief for the active benchmark dataset. Click any slide to view full size.</p>
+            <p class="panel-hint">Swipe horizontally, use &larr; / &rarr; buttons, or click thumbnails below. Click any slide to open full size.</p>
           </div>
-          <span id="slides-badge" class="status-pill">5 Slides</span>
+          <span id="slides-badge" class="status-pill">1 / 5</span>
         </div>
-        <div id="slides-grid" class="slides-grid"></div>
+        <div class="carousel" id="slides-carousel" tabindex="0">
+          <div class="carousel-stage">
+            <button id="btn-slide-prev" class="carousel-nav prev" type="button" aria-label="Previous slide">&#8592;</button>
+            <div id="slides-track" class="carousel-track"></div>
+            <button id="btn-slide-next" class="carousel-nav next" type="button" aria-label="Next slide">&#8594;</button>
+          </div>
+          <div id="slides-thumbs" class="carousel-thumbs"></div>
+        </div>
       </section>
     </main>
 

@@ -142,11 +142,18 @@
         <div class="panel-header">
           <div>
             <h2>5 页图解演示（Visual Walkthrough）</h2>
-            <p class="panel-hint">当前算例的 5 页英文核心原理与降本图解，点击任意卡片可查看大图。</p>
+            <p class="panel-hint">支持触控板左右滑动、点击两侧 &larr; / &rarr; 按钮或下方缩略图切换，点击大图可新标签页查看原图。</p>
           </div>
-          <span id="slides-badge" class="status-pill">5 页图解</span>
+          <span id="slides-badge" class="status-pill">1 / 5</span>
         </div>
-        <div id="slides-grid" class="slides-grid"></div>
+        <div class="carousel" id="slides-carousel" tabindex="0">
+          <div class="carousel-stage">
+            <button id="btn-slide-prev" class="carousel-nav prev" type="button" aria-label="上一页">&#8592;</button>
+            <div id="slides-track" class="carousel-track"></div>
+            <button id="btn-slide-next" class="carousel-nav next" type="button" aria-label="下一页">&#8594;</button>
+          </div>
+          <div id="slides-thumbs" class="carousel-thumbs"></div>
+        </div>
       </section>
     </main>
 

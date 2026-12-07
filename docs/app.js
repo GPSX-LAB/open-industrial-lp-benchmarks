@@ -81,6 +81,7 @@ const state = {
   workingCopy: null,
   highsMap: new Map(),
   activeIndex: 0,
+  activeSlideIndex: 0,
   isModified: false,
   lastBenchMedianMs: null,
 };
@@ -99,7 +100,12 @@ const el = {
   varsBody: document.getElementById('variables-body'),
   constraintsBody: document.getElementById('constraints-body'),
   workbenchLink: document.getElementById('vertical-workbench-link'),
-  slidesGrid: document.getElementById('slides-grid'),
+  slidesCarousel: document.getElementById('slides-carousel'),
+  slidesTrack: document.getElementById('slides-track'),
+  slidesThumbs: document.getElementById('slides-thumbs'),
+  slidesBadge: document.getElementById('slides-badge'),
+  btnSlidePrev: document.getElementById('btn-slide-prev'),
+  btnSlideNext: document.getElementById('btn-slide-next'),
   allPanel: document.getElementById('all-results-panel'),
   allBody: document.getElementById('all-results-body'),
   allBadge: document.getElementById('all-summary-badge'),
@@ -139,33 +145,72 @@ function renderTabs() {
   });
 }
 
+function updateSlideIndicator(idx) {
+  state.activeSlideIndex = idx;
+  if (el.slidesBadge) {
+    el.slidesBadge.textContent = `${idx + 1} / 5`;
+  }
+  if (el.slidesThumbs) {
+    Array.from(el.slidesThumbs.children).forEach((btn, i) => {
+      btn.classList.toggle('active', i === idx);
+    });
+  }
+}
+
+function goToSlide(idx) {
+  const clamped = ((idx % 5) + 5) % 5;
+  if (el.slidesTrack && el.slidesTrack.clientWidth > 0) {
+    el.slidesTrack.scrollTo({ left: clamped * el.slidesTrack.clientWidth, behavior: 'smooth' });
+  }
+  updateSlideIndicator(clamped);
+}
+
 function renderSlides(datasetId) {
-  if (!el.slidesGrid) return;
+  if (!el.slidesTrack || !el.slidesThumbs) return;
   const folder = SLIDE_FOLDERS[datasetId];
-  el.slidesGrid.innerHTML = '';
+  el.slidesTrack.innerHTML = '';
+  el.slidesThumbs.innerHTML = '';
   if (!folder) return;
 
   for (let i = 1; i <= 5; i++) {
     const src = `./assets/slides/${folder}/slide-0${i}.png`;
-    const a = document.createElement('a');
-    a.className = 'slide-card';
-    a.href = src;
-    a.target = '_blank';
-    a.rel = 'noopener';
+
+    const slideLink = document.createElement('a');
+    slideLink.className = 'carousel-slide';
+    slideLink.href = src;
+    slideLink.target = '_blank';
+    slideLink.rel = 'noopener';
 
     const img = document.createElement('img');
     img.src = src;
     img.alt = `${datasetId} ${T.slideLabel(i)}`;
-    img.loading = 'lazy';
+    slideLink.appendChild(img);
+    el.slidesTrack.appendChild(slideLink);
 
-    const cap = document.createElement('div');
-    cap.className = 'slide-caption';
-    cap.textContent = T.slideLabel(i);
+    const thumbBtn = document.createElement('button');
+    thumbBtn.type = 'button';
+    thumbBtn.className = `thumb-btn${i === 1 ? ' active' : ''}`;
+    thumbBtn.setAttribute('aria-label', T.slideLabel(i));
 
-    a.appendChild(img);
-    a.appendChild(cap);
-    el.slidesGrid.appendChild(a);
+    const tImg = document.createElement('img');
+    tImg.src = src;
+    tImg.alt = `${datasetId} thumb ${i}`;
+    tImg.loading = 'lazy';
+
+    const tCap = document.createElement('div');
+    tCap.className = 'thumb-label';
+    tCap.textContent = `${i} / 5`;
+
+    thumbBtn.appendChild(tImg);
+    thumbBtn.appendChild(tCap);
+    thumbBtn.addEventListener('click', () => goToSlide(i - 1));
+    el.slidesThumbs.appendChild(thumbBtn);
   }
+
+  if (el.slidesTrack) {
+    el.slidesTrack.scrollLeft = 0;
+  }
+  updateSlideIndicator(0);
 }
 
 function selectDataset(idx) {
@@ -463,6 +508,20 @@ async function init() {
     el.btnBench.addEventListener('click', run50xBenchmark);
     el.btnBenchAll.addEventListener('click', runAll5Benchmarks);
     el.btnReset.addEventListener('click', () => selectDataset(state.activeIndex));
+    el.btnSlidePrev?.addEventListener('click', () => goToSlide(state.activeSlideIndex - 1));
+    el.btnSlideNext?.addEventListener('click', () => goToSlide(state.activeSlideIndex + 1));
+    el.slidesCarousel?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goToSlide(state.activeSlideIndex - 1);
+      if (e.key === 'ArrowRight') goToSlide(state.activeSlideIndex + 1);
+    });
+    el.slidesTrack?.addEventListener('scroll', () => {
+      if (el.slidesTrack.clientWidth > 0) {
+        const idx = Math.round(el.slidesTrack.scrollLeft / el.slidesTrack.clientWidth);
+        if (idx !== state.activeSlideIndex && idx >= 0 && idx < 5) {
+          updateSlideIndicator(idx);
+        }
+      }
+    }, { passive: true });
 
     selectDataset(0);
   } catch (err) {
