@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>电厂分负荷配煤最低成本计算器 v2（离线单机版）</title>
+    <style>
+      :root {
+        --bg: #f5f6f8;
+        --card: #ffffff;
+        --border: #dfe3e8;
+        --text: #1c2430;
+        --muted: #5c6878;
+        --primary: #1a56db;
+        --primary-soft: #eef4ff;
+        --ok: #137333;
+        --ok-soft: #e6f4ea;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
+        --err: #c5221f;
+        --err-soft: #fce8e6;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        padding-bottom: 84px;
+      }
+
+      .header {
+        background: #142236;
+        color: #ffffff;
+        padding: 16px;
+      }
+
+      .header-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .header-sub {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: #c5d1e0;
+      }
+
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 12px;
+      }
+
+      .layout-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 860px) {
+        .layout-grid {
+          grid-template-columns: 1fr 1.05fr;
+          align-items: start;
+        }
+
+        .col-sticky {
+          position: sticky;
+          top: 12px;
+        }
+      }
+
+      .section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .btn-sm {
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-sm.primary {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      @media (max-width: 370px) {
+        .grid-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .field label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .field input {
+        width: 100%;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0 9px;
+        font-size: 13px;
+        color: var(--text);
+        background: #fafbfc;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: #ffffff;
+      }
+
+      .load-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .load-tab {
+        border: 1px solid var(--border);
+        background: #fafbfc;
+        border-radius: 8px;
+        padding: 8px 6px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .load-tab strong {
+        display: block;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .load-tab.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .load-tab.active strong {
+        color: var(--primary);
+      }
+
+      .coal-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #fcfcfd;
+      }
+
+      .coal-card:last-child {
+        margin-bottom: 0;
+      }
+
+      .coal-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .coal-name {
+        flex: 1;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 14px;
+        font-weight: 600;
+        background: #ffffff;
+        color: var(--text);
+      }
+
+      .btn-del {
+        border: 1px solid #f5c2c0;
+        background: #fff5f5;
+        color: var(--err);
+        border-radius: 8px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .result-hero {
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        background: var(--card);
+      }
+
+      .result-hero.ok {
+        border-color: #a8dab5;
+        background: #f4fbf6;
+      }
+
+      .result-hero.err {
+        border-color: #f6aea9;
+        background: #fef5f4;
+      }
+
+      .result-hero.flash {
+        box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.22);
+        transition: box-shadow 0.25s ease;
+      }
+
+      .hero-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .hero-price {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--ok);
+        margin: 2px 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .result-hero.err .hero-price {
+        color: var(--err);
+        font-size: 19px;
+      }
+
+      .hero-sub {
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .strip-item {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 12px;
+      }
+
+      .strip-item .s-name {
+        color: var(--muted);
+      }
+
+      .strip-item .s-val {
+        font-weight: 700;
+        font-size: 14px;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mix-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #eef0f3;
+        gap: 8px;
+      }
+
+      .mix-row:last-child {
+        border-bottom: none;
+      }
+
+      .mix-name {
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .mix-meta {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .mix-val {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mix-pct {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .mix-tons {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      .pill.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+
+      .pill.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .pill.err {
+        background: var(--err-soft);
+        color: var(--err);
+      }
+
+      .profit-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #fafbfc;
+        border: 1px solid var(--border);
+        font-size: 13px;
+      }
+
+      .profit-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+      }
+
+      .profit-row.total {
+        border-top: 1px solid var(--border);
+        margin-top: 4px;
+        padding-top: 6px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .sticky-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid var(--border);
+        padding: 10px 14px;
+        display: flex;
+        justify-content: center;
+        z-index: 20;
+      }
+
+      .sticky-inner {
+        width: 100%;
+        max-width: 1020px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn-calc {
+        flex: 1;
+        height: 44px;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-reset {
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #ffffff;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap" style="padding: 0">
+        <h1 class="header-title">电厂分负荷配煤最低成本计算器 v2</h1>
+        <p class="header-sub">分负荷动态红线 · HGI/灰熔点安全约束 · 省煤与电量损益总账 · 纯本地离线运算</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="layout-grid">
+        <div class="col-sticky">
+          <section id="result-box" class="result-hero ok" aria-live="polite">
+            <div class="hero-label" id="hero-label">全天 3 工况加权综合煤价</div>
+            <div id="hero-price" class="hero-price">—</div>
+            <div id="hero-sub" class="hero-sub">点击「立即计算最优配比」同时测算满/中/深调 3 个负荷段</div>
+            <div id="load-summary-strip" class="summary-strip"></div>
+          </section>
+
+          <div class="top-actions" aria-label="顶部快捷操作">
+            <button id="btn-reset-top" class="btn-reset" type="button">恢复示例</button>
+            <button id="btn-calc-top" class="btn-calc" type="button">立即计算最优配比</button>
+          </div>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">1. 分负荷配比详情</h2>
+              <span id="solve-badge" class="pill ok">就绪</span>
+            </div>
+            <div id="view-load-tabs" class="load-tabs" role="tablist"></div>
+            <div id="mix-output"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">2. 入炉煤质达标与卡点诊断</h2>
+            </div>
+            <div id="quality-output"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">3. 燃料节省 vs 电量/考核损益总账</h2>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="eco-margin">度电边际收益 (元/kWh)</label>
+                <input id="eco-margin" type="number" inputmode="decimal" step="0.01" value="0.12" />
+              </div>
+              <div class="field">
+                <label for="eco-loss-kwh">预计少发电量 (万kWh/天)</label>
+                <input id="eco-loss-kwh" type="number" inputmode="decimal" step="0.5" value="0" />
+              </div>
+              <div class="field" style="grid-column: span 2">
+                <label for="eco-penalty">环保/考核预估扣款 (元/天)</label>
+                <input id="eco-penalty" type="number" inputmode="decimal" step="500" value="0" />
+              </div>
+            </div>
+            <div id="profit-output" class="profit-box"></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">4. 各负荷段入炉红线设置</h2>
+            </div>
+            <div id="edit-load-tabs" class="load-tabs" role="tablist"></div>
+            <div class="grid-2" id="load-limits-form">
+              <div class="field">
+                <label for="lim-tons">该负荷段煤量 (吨/天)</label>
+                <input id="lim-tons" type="number" inputmode="decimal" step="50" />
+              </div>
+              <div class="field">
+                <label for="lim-gcv">低位发热量下限 (kcal)</label>
+                <input id="lim-gcv" type="number" inputmode="decimal" step="50" />
+              </div>
+              <div class="field">
+                <label for="lim-s">全硫 St,ar 上限 (%)</label>
+                <input id="lim-s" type="number" inputmode="decimal" step="0.01" />
+              </div>
+              <div class="field">
+                <label for="lim-ash">灰分 Aar 上限 (%)</label>
+                <input id="lim-ash" type="number" inputmode="decimal" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="lim-vm-min">挥发分下限 (%)</label>
+                <input id="lim-vm-min" type="number" inputmode="decimal" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="lim-vm-max">挥发分上限 (%)</label>
+                <input id="lim-vm-max" type="number" inputmode="decimal" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="lim-tm">全水分 Mt 上限 (%)</label>
+                <input id="lim-tm" type="number" inputmode="decimal" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="lim-hgi">可磨系数 HGI 下限</label>
+                <input id="lim-hgi" type="number" inputmode="decimal" step="1" />
+              </div>
+              <div class="field" style="grid-column: span 2">
+                <label for="lim-st">灰熔点 ST 最低要求 (℃)</label>
+                <input id="lim-st" type="number" inputmode="decimal" step="10" />
+              </div>
+            </div>
+            <p class="note">提示：高负荷可设更严的硫分/热值/灰熔点红线；半负荷或深调时可适度放宽硫分与热值上限以扩大利润。</p>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">5. 煤场来煤/分堆明细</h2>
+              <button id="btn-add-coal" class="btn-sm primary" type="button">+ 添加煤种/堆位</button>
+            </div>
+            <div id="coals-list"></div>
+            <p class="note">提示：同一煤种若煤场上下分层指标不同，可拆成两行（如「主焦煤-上层4000卡」「主焦煤-底层5000卡」）分别限制掺烧上限。</p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="sticky-bar">
+      <div class="sticky-inner">
+        <button id="btn-reset" class="btn-reset" type="button">恢复示例</button>
+        <button id="btn-calc" class="btn-calc" type="button">立即计算最优配比</button>
+      </div>
+    </div>
+
+    <script>
+      const TOL = 1e-9;
+
+      function pivot(tableau, rows, cols, leaveRow, enterCol) {
+        const diag = tableau[leaveRow][enterCol];
+        if (Math.abs(diag) < TOL) return;
+        for (let j = 0; j < cols; j++) tableau[leaveRow][j] /= diag;
+        for (let i = 0; i < rows; i++) {
+          if (i === leaveRow) continue;
+          const factor = tableau[i][enterCol];
+          if (Math.abs(factor) < TOL) continue;
+          for (let j = 0; j < cols; j++) tableau[i][j] -= factor * tableau[leaveRow][j];
+          tableau[i][enterCol] = 0;
+        }
+      }
+
+      function runSimplexIterations(tableau, basis, m, totalVars, maxIter, allowedColLimit) {
+        const rhsCol = totalVars;
+        const objRow = m;
+        const cols = totalVars + 1;
+        let iterations = 0;
+        while (iterations < maxIter) {
+          let enterCol = -1;
+          for (let j = 0; j < allowedColLimit; j++) {
+            if (tableau[objRow][j] < -1e-8) {
+              enterCol = j;
+              break;
+            }
+          }
+          if (enterCol === -1) return { status: 'optimal', iterations };
+
+          let leaveRow = -1;
+          let minRatio = Infinity;
+          for (let i = 0; i < m; i++) {
+            const a = tableau[i][enterCol];
+            if (a > 1e-9) {
+              const ratio = Math.max(0, tableau[i][rhsCol]) / a;
+              if (
+                ratio < minRatio - 1e-11 ||
+                (Math.abs(ratio - minRatio) <= 1e-11 && (leaveRow === -1 || basis[i] < basis[leaveRow]))
+              ) {
+                minRatio = ratio;
+                leaveRow = i;
+              }
+            }
+          }
+          if (leaveRow === -1) return { status: 'unbounded', iterations };
+          pivot(tableau, m + 1, cols, leaveRow, enterCol);
+          basis[leaveRow] = enterCol;
+          iterations++;
+        }
+        return { status: 'limit', iterations };
+      }
+
+      function solveLinearProgram(problem) {
+        const n = problem.objective.length;
+        const maxIter = 2000;
+        const rows = [];
+
+        for (const c of problem.leConstraints) {
+          if (c.rhs < -TOL) {
+            rows.push({ coeffs: c.coeffs.map((v) => -v), rhs: -c.rhs, kind: 'ge' });
+          } else {
+            rows.push({ coeffs: c.coeffs.slice(), rhs: Math.max(0, c.rhs), kind: 'le' });
+          }
+        }
+        for (const c of problem.eqConstraints) {
+          if (c.rhs < -TOL) {
+            rows.push({ coeffs: c.coeffs.map((v) => -v), rhs: -c.rhs, kind: 'eq' });
+          } else {
+            rows.push({ coeffs: c.coeffs.slice(), rhs: Math.max(0, c.rhs), kind: 'eq' });
+          }
+        }
+
+        const m = rows.length;
+        if (m === 0 || n === 0) return { feasible: false, x: [], objectiveValue: Infinity, iterations: 0 };
+
+        const slackCols = new Array(m).fill(-1);
+        const artCols = new Array(m).fill(-1);
+        let nextCol = n;
+
+        for (let i = 0; i < m; i++) {
+          if (rows[i].kind === 'le' || rows[i].kind === 'ge') slackCols[i] = nextCol++;
+        }
+        const nonArtCols = nextCol;
+        for (let i = 0; i < m; i++) {
+          if (rows[i].kind === 'ge' || rows[i].kind === 'eq') artCols[i] = nextCol++;
+        }
+
+        const totalVars = nextCol;
+        const rhsCol = totalVars;
+        const cols = totalVars + 1;
+        const tableau = Array.from({ length: m + 1 }, () => new Array(cols).fill(0));
+        const basis = new Array(m).fill(-1);
+
+        for (let i = 0; i < m; i++) {
+          for (let j = 0; j < n; j++) tableau[i][j] = rows[i].coeffs[j] ?? 0;
+          if (rows[i].kind === 'le') {
+            tableau[i][slackCols[i]] = 1;
+            basis[i] = slackCols[i];
+          } else if (rows[i].kind === 'ge') {
+            tableau[i][slackCols[i]] = -1;
+            tableau[i][artCols[i]] = 1;
+            basis[i] = artCols[i];
+          } else {
+            tableau[i][artCols[i]] = 1;
+            basis[i] = artCols[i];
+          }
+          tableau[i][rhsCol] = rows[i].rhs;
+        }
+
+        let totalIterations = 0;
+        if (totalVars > nonArtCols) {
+          const p1Row = m;
+          for (let j = nonArtCols; j < totalVars; j++) tableau[p1Row][j] = 1;
+          for (let i = 0; i < m; i++) {
+            if (artCols[i] >= 0) {
+              for (let j = 0; j < cols; j++) tableau[p1Row][j] -= tableau[i][j];
+            }
+          }
+          const p1 = runSimplexIterations(tableau, basis, m, totalVars, maxIter, totalVars);
+          totalIterations += p1.iterations;
+          const phase1Obj = -tableau[p1Row][rhsCol];
+          if (p1.status !== 'optimal' || phase1Obj > 1e-6) {
+            return { feasible: false, x: new Array(n).fill(0), objectiveValue: Infinity, iterations: totalIterations };
+          }
+          for (let i = 0; i < m; i++) {
+            if (basis[i] >= nonArtCols) {
+              let pivoted = false;
+              for (let j = 0; j < nonArtCols; j++) {
+                if (Math.abs(tableau[i][j]) > 1e-8) {
+                  pivot(tableau, m + 1, cols, i, j);
+                  basis[i] = j;
+                  pivoted = true;
+                  break;
+                }
+              }
+              if (!pivoted) {
+                for (let j = 0; j < cols; j++) tableau[i][j] = 0;
+              }
+            }
+          }
+        }
+
+        const objRow = m;
+        for (let j = 0; j < cols; j++) tableau[objRow][j] = 0;
+        for (let j = 0; j < n; j++) tableau[objRow][j] = problem.objective[j] ?? 0;
+        for (let i = 0; i < m; i++) {
+          const bCol = basis[i];
+          if (bCol >= 0 && bCol < nonArtCols) {
+            const cB = tableau[objRow][bCol];
+            if (Math.abs(cB) > TOL) {
+              for (let j = 0; j < nonArtCols; j++) tableau[objRow][j] -= cB * tableau[i][j];
+              tableau[objRow][rhsCol] -= cB * tableau[i][rhsCol];
+            }
+          }
+        }
+
+        const p2 = runSimplexIterations(tableau, basis, m, totalVars, maxIter, nonArtCols);
+        totalIterations += p2.iterations;
+        if (p2.status === 'unbounded') {
+          return { feasible: false, x: new Array(n).fill(0), objectiveValue: -Infinity, iterations: totalIterations };
+        }
+
+        const x = new Array(n).fill(0);
+        for (let i = 0; i < m; i++) {
+          if (basis[i] >= 0 && basis[i] < n) x[basis[i]] = Math.max(0, tableau[i][rhsCol]);
+        }
+        let objectiveValue = 0;
+        for (let j = 0; j < n; j++) objectiveValue += (problem.objective[j] ?? 0) * x[j];
+        return { feasible: p2.status === 'optimal', x, objectiveValue, iterations: totalIterations };
+      }
+
+      const DEFAULT_LOADS = [
+        { id: 'full', name: '100% 满负荷', tons: 1200, gcv: 5350, s: 0.72, ash: 16.5, vmMin: 24.0, vmMax: 31.5, tm: 11.5, hgi: 52, st: 1230 },
+        { id: 'mid', name: '75% 中负荷', tons: 1000, gcv: 5100, s: 0.85, ash: 18.5, vmMin: 23.0, vmMax: 32.0, tm: 12.5, hgi: 50, st: 1200 },
+        { id: 'low', name: '50% 深调负荷', tons: 800, gcv: 4850, s: 1.00, ash: 20.5, vmMin: 22.0, vmMax: 33.0, tm: 13.5, hgi: 48, st: 1180 },
+      ];
+
+      const DEFAULT_COALS = [
+        { name: '晋北高卡低硫煤', price: 890, gcv: 5850, s: 0.48, ash: 11.5, vm: 27.5, tm: 8.5, hgi: 54, st: 1320, minPct: 5, maxPct: 65 },
+        { name: '神华优质动力煤', price: 820, gcv: 5500, s: 0.55, ash: 13.0, vm: 29.0, tm: 10.5, hgi: 56, st: 1240, minPct: 0, maxPct: 65 },
+        { name: '陕北高挥发经济煤', price: 710, gcv: 5050, s: 0.85, ash: 16.5, vm: 33.5, tm: 12.0, hgi: 51, st: 1190, minPct: 0, maxPct: 45 },
+        { name: '本地中灰混煤-上层', price: 660, gcv: 4750, s: 0.65, ash: 21.0, vm: 24.5, tm: 11.0, hgi: 48, st: 1220, minPct: 0, maxPct: 40 },
+        { name: '高硫低价煤泥/副产', price: 540, gcv: 4600, s: 1.45, ash: 23.0, vm: 26.0, tm: 14.5, hgi: 46, st: 1150, minPct: 0, maxPct: 30 },
+      ];
+
+      let loads = [];
+      let coals = [];
+      let activeLoadIdx = 0;
+      let lastSolutions = [];
+
+      function cloneDefaults() {
+        loads = JSON.parse(JSON.stringify(DEFAULT_LOADS));
+        coals = JSON.parse(JSON.stringify(DEFAULT_COALS));
+        activeLoadIdx = 0;
+        document.getElementById('eco-margin').value = '0.12';
+        document.getElementById('eco-loss-kwh').value = '0';
+        document.getElementById('eco-penalty').value = '0';
+      }
+
+      function renderLoadTabs() {
+        const viewTabs = document.getElementById('view-load-tabs');
+        const editTabs = document.getElementById('edit-load-tabs');
+        [viewTabs, editTabs].forEach((container) => {
+          container.innerHTML = '';
+          loads.forEach((ld, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `load-tab${idx === activeLoadIdx ? ' active' : ''}`;
+            const sol = lastSolutions[idx];
+            const subText = sol ? (sol.feasible ? `${sol.objectiveValue.toFixed(1)}元` : '无解') : `${ld.tons}吨`;
+            btn.innerHTML = `<strong>${ld.name}</strong><span>${subText}</span>`;
+            btn.addEventListener('click', () => {
+              activeLoadIdx = idx;
+              renderLoadTabs();
+              renderLoadForm();
+              renderActiveLoadDetail();
+            });
+            container.appendChild(btn);
+          });
+        });
+      }
+
+      function renderLoadForm() {
+        const ld = loads[activeLoadIdx];
+        document.getElementById('lim-tons').value = String(ld.tons);
+        document.getElementById('lim-gcv').value = String(ld.gcv);
+        document.getElementById('lim-s').value = String(ld.s);
+        document.getElementById('lim-ash').value = String(ld.ash);
+        document.getElementById('lim-vm-min').value = String(ld.vmMin);
+        document.getElementById('lim-vm-max').value = String(ld.vmMax);
+        document.getElementById('lim-tm').value = String(ld.tm);
+        document.getElementById('lim-hgi').value = String(ld.hgi);
+        document.getElementById('lim-st').value = String(ld.st);
+      }
+
+      function bindLoadForm() {
+        const map = [
+          ['lim-tons', 'tons'],
+          ['lim-gcv', 'gcv'],
+          ['lim-s', 's'],
+          ['lim-ash', 'ash'],
+          ['lim-vm-min', 'vmMin'],
+          ['lim-vm-max', 'vmMax'],
+          ['lim-tm', 'tm'],
+          ['lim-hgi', 'hgi'],
+          ['lim-st', 'st'],
+        ];
+        map.forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            if (Number.isFinite(val)) loads[activeLoadIdx][key] = val;
+          });
+        });
+      }
+
+      function renderCoals() {
+        const list = document.getElementById('coals-list');
+        list.innerHTML = '';
+        coals.forEach((c, idx) => {
+          const card = document.createElement('div');
+          card.className = 'coal-card';
+          card.innerHTML = `
+            <div class="coal-top">
+              <input class="coal-name" data-idx="${idx}" data-k="name" value="${c.name}" aria-label="煤种名称" />
+              <button class="btn-del" data-del="${idx}" type="button">删除</button>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>单价(元/吨)</label><input type="number" inputmode="decimal" data-idx="${idx}" data-k="price" value="${c.price}" /></div>
+              <div class="field"><label>热值(kcal)</label><input type="number" inputmode="decimal" data-idx="${idx}" data-k="gcv" value="${c.gcv}" /></div>
+              <div class="field"><label>全硫(%)</label><input type="number" inputmode="decimal" step="0.01" data-idx="${idx}" data-k="s" value="${c.s}" /></div>
+              <div class="field"><label>灰分(%)</label><input type="number" inputmode="decimal" step="0.1" data-idx="${idx}" data-k="ash" value="${c.ash}" /></div>
+              <div class="field"><label>挥发分(%)</label><input type="number" inputmode="decimal" step="0.1" data-idx="${idx}" data-k="vm" value="${c.vm}" /></div>
+              <div class="field"><label>全水(%)</label><input type="number" inputmode="decimal" step="0.1" data-idx="${idx}" data-k="tm" value="${c.tm}" /></div>
+              <div class="field"><label>可磨 HGI</label><input type="number" inputmode="decimal" data-idx="${idx}" data-k="hgi" value="${c.hgi}" /></div>
+              <div class="field"><label>灰熔点(℃)</label><input type="number" inputmode="decimal" step="10" data-idx="${idx}" data-k="st" value="${c.st}" /></div>
+              <div class="field"><label>掺烧下限(%)</label><input type="number" inputmode="decimal" data-idx="${idx}" data-k="minPct" value="${c.minPct}" /></div>
+              <div class="field"><label>掺烧上限(%)</label><input type="number" inputmode="decimal" data-idx="${idx}" data-k="maxPct" value="${c.maxPct}" /></div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        list.querySelectorAll('input').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.idx);
+            const k = e.target.dataset.k;
+            if (k === 'name') {
+              coals[i].name = e.target.value;
+            } else {
+              const v = Number(e.target.value);
+              if (Number.isFinite(v)) coals[i][k] = v;
+            }
+          });
+        });
+
+        list.querySelectorAll('button[data-del]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            if (coals.length <= 2) {
+              alert('至少保留 2 个煤种才能配煤');
+              return;
+            }
+            coals.splice(Number(e.target.dataset.del), 1);
+            renderCoals();
+            solveAllLoads();
+          });
+        });
+      }
+
+      function diagnoseInfeasible(limits) {
+        const minSum = coals.reduce((s, c) => s + c.minPct, 0);
+        const maxSum = coals.reduce((s, c) => s + c.maxPct, 0);
+        if (minSum > 100 + 1e-6) return `各煤种「掺烧下限」之和 ${minSum.toFixed(1)}% > 100%`;
+        if (maxSum < 100 - 1e-6) return `各煤种「掺烧上限」之和 ${maxSum.toFixed(1)}% < 100%`;
+
+        const maxGcv = Math.max(...coals.map((c) => c.gcv));
+        if (maxGcv < limits.gcv) return `单煤最高热值仅 ${maxGcv} kcal，达不到 ${limits.gcv} kcal`;
+        const minS = Math.min(...coals.map((c) => c.s));
+        if (minS > limits.s) return `单煤最低硫分 ${minS}% > 上限 ${limits.s}%`;
+        const minAsh = Math.min(...coals.map((c) => c.ash));
+        if (minAsh > limits.ash) return `单煤最低灰分 ${minAsh}% > 上限 ${limits.ash}%`;
+        const maxHgi = Math.max(...coals.map((c) => c.hgi));
+        if (maxHgi < limits.hgi) return `单煤最高可磨系数 ${maxHgi} < 下限 ${limits.hgi}`;
+        const maxSt = Math.max(...coals.map((c) => c.st));
+        if (maxSt < limits.st) return `单煤最高灰熔点 ${maxSt}℃ < 下限 ${limits.st}℃`;
+        return '热值、硫分、灰熔点或掺烧上下限互相冲突，请适当放宽该负荷段红线';
+      }
+
+      function solveSingleLoad(limits) {
+        const n = coals.length;
+        const objective = coals.map((c) => c.price);
+        const eqConstraints = [{ coeffs: new Array(n).fill(1), rhs: 1.0 }];
+        const leConstraints = [
+          { coeffs: coals.map((c) => -c.gcv), rhs: -limits.gcv },
+          { coeffs: coals.map((c) => c.s), rhs: limits.s },
+          { coeffs: coals.map((c) => c.ash), rhs: limits.ash },
+          { coeffs: coals.map((c) => c.tm), rhs: limits.tm },
+          { coeffs: coals.map((c) => -c.vm), rhs: -limits.vmMin },
+          { coeffs: coals.map((c) => c.vm), rhs: limits.vmMax },
+          { coeffs: coals.map((c) => -c.hgi), rhs: -limits.hgi },
+          { coeffs: coals.map((c) => -c.st), rhs: -limits.st },
+        ];
+
+        for (let j = 0; j < n; j++) {
+          const minR = Math.max(0, coals[j].minPct / 100);
+          const maxR = Math.min(1, coals[j].maxPct / 100);
+          if (minR > 0) {
+            const a = new Array(n).fill(0);
+            a[j] = -1;
+            leConstraints.push({ coeffs: a, rhs: -minR });
+          }
+          const b = new Array(n).fill(0);
+          b[j] = 1;
+          leConstraints.push({ coeffs: b, rhs: maxR });
+        }
+
+        const t0 = performance.now();
+        const sol = solveLinearProgram({ objective, eqConstraints, leConstraints });
+        const ms = performance.now() - t0;
+        return { ...sol, ms, limits };
+      }
+
+      function solveAllLoads() {
+        lastSolutions = loads.map((ld) => solveSingleLoad(ld));
+        renderLoadTabs();
+
+        const avgPrice = coals.reduce((s, c) => s + c.price, 0) / coals.length;
+        let totalTons = 0;
+        let totalCost = 0;
+        let allOk = true;
+        let totalMs = 0;
+
+        lastSolutions.forEach((sol, idx) => {
+          const t = Math.max(0, loads[idx].tons);
+          totalMs += sol.ms;
+          if (!sol.feasible) {
+            allOk = false;
+          } else {
+            totalTons += t;
+            totalCost += sol.objectiveValue * t;
+          }
+        });
+
+        const hero = document.getElementById('result-box');
+        const heroPrice = document.getElementById('hero-price');
+        const heroSub = document.getElementById('hero-sub');
+        const strip = document.getElementById('load-summary-strip');
+
+        strip.innerHTML = lastSolutions
+          .map((sol, idx) => {
+            const ld = loads[idx];
+            return `
+              <div class="strip-item">
+                <div class="s-name">${ld.name} (${ld.tons}t)</div>
+                <div class="s-val" style="color:${sol.feasible ? '#137333' : '#c5221f'}">
+                  ${sol.feasible ? `${sol.objectiveValue.toFixed(1)} 元/t` : '无可行解'}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        let dailyFuelSave = 0;
+        if (allOk && totalTons > 0) {
+          const weightedPrice = totalCost / totalTons;
+          const savePerTon = avgPrice - weightedPrice;
+          dailyFuelSave = savePerTon * totalTons;
+          hero.className = 'result-hero ok';
+          heroPrice.textContent = `${weightedPrice.toFixed(2)} 元/吨`;
+          heroSub.textContent =
+            savePerTon > 0
+              ? `3 个负荷段全达标 · 相比均价(${avgPrice.toFixed(1)}元)每天省燃料费 ${dailyFuelSave.toFixed(0)} 元（总耗时 ${totalMs.toFixed(2)} ms）`
+              : `3 个负荷段均找到最低成本方案（总耗时 ${totalMs.toFixed(2)} ms）`;
+        } else {
+          hero.className = 'result-hero err';
+          heroPrice.textContent = '部分负荷段无解 (INFEASIBLE)';
+          const badIdx = lastSolutions.findIndex((s) => !s.feasible);
+          heroSub.textContent = `${loads[badIdx].name}：${diagnoseInfeasible(loads[badIdx])}`;
+        }
+
+        renderProfitAudit(dailyFuelSave, allOk);
+        renderActiveLoadDetail();
+      }
+
+      function renderProfitAudit(dailyFuelSave, allOk) {
+        const margin = Math.max(0, Number(document.getElementById('eco-margin').value) || 0);
+        const lossWanKwh = Math.max(0, Number(document.getElementById('eco-loss-kwh').value) || 0);
+        const penalty = Math.max(0, Number(document.getElementById('eco-penalty').value) || 0);
+        const powerLossYuan = lossWanKwh * 10000 * margin;
+        const net = dailyFuelSave - powerLossYuan - penalty;
+
+        const out = document.getElementById('profit-output');
+        if (!allOk) {
+          out.innerHTML = '<div style="color:#c5221f">存在无解负荷段，请先调整红线后再对比综合净收益。</div>';
+          return;
+        }
+        out.innerHTML = `
+          <div class="profit-row"><span>全天配煤燃料节省（vs 均价）</span><span style="color:#137333">+${dailyFuelSave.toFixed(0)} 元/天</span></div>
+          <div class="profit-row"><span>预计少发电边际损失（${lossWanKwh} 万kWh）</span><span style="color:#b45309">-${powerLossYuan.toFixed(0)} 元/天</span></div>
+          <div class="profit-row"><span>环保/考核预估扣款</span><span style="color:#b45309">-${penalty.toFixed(0)} 元/天</span></div>
+          <div class="profit-row total">
+            <span>电厂全天综合净收益</span>
+            <span style="color:${net >= 0 ? '#137333' : '#c5221f'}">${net >= 0 ? '+' : ''}${net.toFixed(0)} 元/天</span>
+          </div>
+        `;
+      }
+
+      function renderActiveLoadDetail() {
+        const ld = loads[activeLoadIdx];
+        const sol = lastSolutions[activeLoadIdx];
+        const badge = document.getElementById('solve-badge');
+        const mixOut = document.getElementById('mix-output');
+        const qualOut = document.getElementById('quality-output');
+
+        if (!sol || !sol.feasible) {
+          badge.className = 'pill err';
+          badge.textContent = `${ld.name} · 无解`;
+          mixOut.innerHTML = `<p class="note" style="color:#c5221f">${diagnoseInfeasible(ld)}</p>`;
+          qualOut.innerHTML = '';
+          return;
+        }
+
+        badge.className = 'pill ok';
+        badge.textContent = `${ld.name} · ${sol.iterations} 步`;
+
+        mixOut.innerHTML = coals
+          .map((c, i) => {
+            const pct = sol.x[i] * 100;
+            const tons = sol.x[i] * ld.tons;
+            return `
+              <div class="mix-row">
+                <div>
+                  <div class="mix-name">${c.name || '未命名煤种'}</div>
+                  <div class="mix-meta">单价 ${c.price} 元 · 热值 ${c.gcv} · 硫 ${c.s}% · HGI ${c.hgi}</div>
+                </div>
+                <div class="mix-val">
+                  <div class="mix-pct" style="${pct < 0.01 ? 'color:#9aa5b1' : ''}">${pct.toFixed(2)}%</div>
+                  <div class="mix-tons">${tons.toFixed(1)} 吨</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const blend = {
+          gcv: coals.reduce((s, c, i) => s + c.gcv * sol.x[i], 0),
+          s: coals.reduce((s, c, i) => s + c.s * sol.x[i], 0),
+          ash: coals.reduce((s, c, i) => s + c.ash * sol.x[i], 0),
+          tm: coals.reduce((s, c, i) => s + c.tm * sol.x[i], 0),
+          vm: coals.reduce((s, c, i) => s + c.vm * sol.x[i], 0),
+          hgi: coals.reduce((s, c, i) => s + c.hgi * sol.x[i], 0),
+          st: coals.reduce((s, c, i) => s + c.st * sol.x[i], 0),
+        };
+
+        const checks = [
+          { label: `低位热值 (${(blend.gcv * 0.0041868).toFixed(2)} MJ/kg)`, val: `${blend.gcv.toFixed(0)} kcal`, req: `>= ${ld.gcv}`, tight: Math.abs(blend.gcv - ld.gcv) < 1e-2 },
+          { label: '全硫 St,ar', val: `${blend.s.toFixed(3)}%`, req: `<= ${ld.s}%`, tight: Math.abs(ld.s - blend.s) < 1e-4 },
+          { label: '灰分 Aar', val: `${blend.ash.toFixed(2)}%`, req: `<= ${ld.ash}%`, tight: Math.abs(ld.ash - blend.ash) < 1e-3 },
+          { label: '挥发分 Vdaf', val: `${blend.vm.toFixed(2)}%`, req: `${ld.vmMin}~${ld.vmMax}%`, tight: Math.abs(blend.vm - ld.vmMin) < 1e-3 || Math.abs(blend.vm - ld.vmMax) < 1e-3 },
+          { label: '全水分 Mt', val: `${blend.tm.toFixed(2)}%`, req: `<= ${ld.tm}%`, tight: Math.abs(ld.tm - blend.tm) < 1e-3 },
+          { label: '可磨系数 HGI', val: `${blend.hgi.toFixed(1)}`, req: `>= ${ld.hgi}`, tight: Math.abs(blend.hgi - ld.hgi) < 1e-2 },
+          { label: '灰熔点 ST', val: `${blend.st.toFixed(0)} ℃`, req: `>= ${ld.st} ℃`, tight: Math.abs(blend.st - ld.st) < 1e-1 },
+        ];
+
+        qualOut.innerHTML = checks
+          .map(
+            (item) => `
+            <div class="mix-row">
+              <div>
+                <div class="mix-name">${item.label}</div>
+                <div class="mix-meta">红线：${item.req}</div>
+              </div>
+              <div class="mix-val">
+                <div style="font-weight:700">${item.val}</div>
+                <span class="pill ${item.tight ? 'warn' : 'ok'}">${item.tight ? '卡在红线 (Binding)' : '余量充足'}</span>
+              </div>
+            </div>
+          `,
+          )
+          .join('');
+      }
+
+      function flashAndScrollIfNeeded(scrollTop) {
+        const hero = document.getElementById('result-box');
+        if (scrollTop && window.scrollY > 120) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        hero.classList.remove('flash');
+        void hero.offsetWidth;
+        hero.classList.add('flash');
+        setTimeout(() => hero.classList.remove('flash'), 600);
+      }
+
+      function handleCalc(scrollTop) {
+        solveAllLoads();
+        flashAndScrollIfNeeded(scrollTop);
+      }
+
+      function handleReset(scrollTop) {
+        cloneDefaults();
+        renderLoadForm();
+        renderCoals();
+        solveAllLoads();
+        flashAndScrollIfNeeded(scrollTop);
+      }
+
+      document.getElementById('btn-add-coal').addEventListener('click', () => {
+        coals.push({ name: `新煤种 ${coals.length + 1}`, price: 750, gcv: 5200, s: 0.7, ash: 15.0, vm: 28.0, tm: 10.0, hgi: 52, st: 1220, minPct: 0, maxPct: 50 });
+        renderCoals();
+      });
+      document.getElementById('btn-calc').addEventListener('click', () => handleCalc(true));
+      document.getElementById('btn-reset').addEventListener('click', () => handleReset(true));
+      document.getElementById('btn-calc-top').addEventListener('click', () => handleCalc(false));
+      document.getElementById('btn-reset-top').addEventListener('click', () => handleReset(false));
+      ['eco-margin', 'eco-loss-kwh', 'eco-penalty'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => solveAllLoads());
+      });
+
+      cloneDefaults();
+      bindLoadForm();
+      renderLoadForm();
+      renderCoals();
+      solveAllLoads();
+    </script>
+  </body>
+</html>
