@@ -1,5 +1,7 @@
 import { buildLpProblem, computeMaxViolation, solveLinearProgram } from './benchmarks/simplex-core.mjs';
 
+const IS_ZH = document.documentElement.lang.toLowerCase().startsWith('zh');
+
 const DATASET_FILES = [
   '01-foundry-gray-iron-a48.json',
   '02-coal-thermal-blend.json',
@@ -8,6 +10,14 @@ const DATASET_FILES = [
   '05-cnc-bar-cutting-patterns.json',
 ];
 
+const SLIDE_FOLDERS = {
+  '01-foundry-gray-iron-a48': '01-foundry',
+  '02-coal-thermal-blend': '02-coal',
+  '03-concrete-aci211-readymix': '03-concrete',
+  '04-feed-broiler-grower': '04-feed',
+  '05-cnc-bar-cutting-patterns': '05-cnc',
+};
+
 const VERTICAL_URLS = {
   foundry: 'https://gpsx.io/foundry/',
   coal: 'https://gpsx.io/coal/',
@@ -15,6 +25,56 @@ const VERTICAL_URLS = {
   feed: 'https://gpsx.io/feed/',
   cnc: 'https://gpsx.io/cnc/',
 };
+
+const T = IS_ZH
+  ? {
+      std: '标准',
+      highsRef: (v, u) => `HiGHS 参考值: ${v.toFixed(4)} ${u}`,
+      customInput: '参数已修改（自定义敏感性测算）',
+      noHighs: '暂无 HiGHS 参考值',
+      passDiff: '通过 (<= 1e-6)',
+      checkDiff: '待检查 (> 1e-6)',
+      custom: '自定义',
+      resetCompare: '点击恢复默认参数以对比 HiGHS',
+      feasible: 'OPTIMAL · 全部约束满足',
+      residualWarn: '存在约束残差警告',
+      infeasible: '无解 (INFEASIBLE)',
+      infeasibleSub: '当前上下界下无可行配方',
+      adjustBounds: '请放宽上下限后重试',
+      pivots: (n) => `${n} 步`,
+      medianSub: (s) => `50 次中位数（单次 ${s.toFixed(3)} ms）`,
+      singleSub: (h) => `单次求解（${h ? `HiGHS: ${h.medianMs.toFixed(3)} ms` : '可点 50 次测速'}）`,
+      binding: 'Binding (紧约束)',
+      slackOk: 'Slack OK',
+      violated: '超限',
+      allPassed: (d) => `全部 5 套通过 · 最大相对误差 ${d.toExponential(2)}`,
+      checkFailed: '校验未通过',
+      slideLabel: (i) => `第 ${i} 页 / 共 5 页`,
+    }
+  : {
+      std: 'Standard',
+      highsRef: (v, u) => `HiGHS ref: ${v.toFixed(4)} ${u}`,
+      customInput: 'Inputs modified (custom sensitivity run)',
+      noHighs: 'HiGHS ref unavailable',
+      passDiff: 'PASS (<= 1e-6)',
+      checkDiff: 'CHECK (> 1e-6)',
+      custom: 'Custom',
+      resetCompare: 'Reset inputs to compare with HiGHS',
+      feasible: 'OPTIMAL · Feasible',
+      residualWarn: 'Constraint residual warning',
+      infeasible: 'INFEASIBLE',
+      infeasibleSub: 'No feasible mix under current bounds',
+      adjustBounds: 'Adjust Min/Max bounds',
+      pivots: (n) => `${n} pivots`,
+      medianSub: (s) => `50× median (${s.toFixed(3)} ms single)`,
+      singleSub: (h) => `Single run (${h ? `HiGHS: ${h.medianMs.toFixed(3)} ms` : 'click 50× for median'})`,
+      binding: 'Binding',
+      slackOk: 'Slack OK',
+      violated: 'VIOLATED',
+      allPassed: (d) => `ALL 5 PASSED · Max Rel Diff ${d.toExponential(2)}`,
+      checkFailed: 'CHECK FAILED',
+      slideLabel: (i) => `Slide ${i} / 5`,
+    };
 
 const state = {
   datasets: [],
@@ -39,6 +99,7 @@ const el = {
   varsBody: document.getElementById('variables-body'),
   constraintsBody: document.getElementById('constraints-body'),
   workbenchLink: document.getElementById('vertical-workbench-link'),
+  slidesGrid: document.getElementById('slides-grid'),
   allPanel: document.getElementById('all-results-panel'),
   allBody: document.getElementById('all-results-body'),
   allBadge: document.getElementById('all-summary-badge'),
@@ -78,6 +139,35 @@ function renderTabs() {
   });
 }
 
+function renderSlides(datasetId) {
+  if (!el.slidesGrid) return;
+  const folder = SLIDE_FOLDERS[datasetId];
+  el.slidesGrid.innerHTML = '';
+  if (!folder) return;
+
+  for (let i = 1; i <= 5; i++) {
+    const src = `./assets/slides/${folder}/slide-0${i}.png`;
+    const a = document.createElement('a');
+    a.className = 'slide-card';
+    a.href = src;
+    a.target = '_blank';
+    a.rel = 'noopener';
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${datasetId} ${T.slideLabel(i)}`;
+    img.loading = 'lazy';
+
+    const cap = document.createElement('div');
+    cap.className = 'slide-caption';
+    cap.textContent = T.slideLabel(i);
+
+    a.appendChild(img);
+    a.appendChild(cap);
+    el.slidesGrid.appendChild(a);
+  }
+}
+
 function selectDataset(idx) {
   state.activeIndex = idx;
   state.workingCopy = cloneDataset(state.datasets[idx]);
@@ -85,6 +175,7 @@ function selectDataset(idx) {
   state.lastBenchMedianMs = null;
   renderTabs();
   renderVariablesEditor();
+  renderSlides(state.workingCopy.id);
   solveAndRender();
 }
 
@@ -207,16 +298,16 @@ function renderConstraints(ds, sol) {
     const pill = document.createElement('span');
     if (!sol.feasible) {
       pill.className = 'status-pill err';
-      pill.textContent = 'INFEASIBLE';
+      pill.textContent = T.infeasible;
     } else if (!isOk) {
       pill.className = 'status-pill err';
-      pill.textContent = 'VIOLATED';
+      pill.textContent = T.violated;
     } else if (isBinding) {
       pill.className = 'status-pill binding';
-      pill.textContent = 'Binding';
+      pill.textContent = T.binding;
     } else {
       pill.className = 'status-pill ok';
-      pill.textContent = 'Slack OK';
+      pill.textContent = T.slackOk;
     }
     tdState.appendChild(pill);
     tr.appendChild(tdState);
@@ -248,7 +339,7 @@ function solveAndRender(benchMedianMs = null) {
     state.lastBenchMedianMs = benchMedianMs;
   }
 
-  el.meta.innerHTML = `<strong>${ds.name}</strong> &middot; Standard: <code>${ds.standardRef}</code> &middot; ${ds.description}`;
+  el.meta.innerHTML = `<strong>${ds.name}</strong> &middot; ${T.std}: <code>${ds.standardRef}</code> &middot; ${ds.description}`;
   el.workbenchLink.href = VERTICAL_URLS[ds.vertical] ?? 'https://gpsx.io';
 
   const highs = state.highsMap.get(ds.id);
@@ -258,38 +349,36 @@ function solveAndRender(benchMedianMs = null) {
     el.kpiObj.textContent = `${sol.objectiveValue.toFixed(4)} ${ds.unit}`;
     el.kpiObjSub.textContent =
       highsObj !== null && !state.isModified
-        ? `HiGHS ref: ${highsObj.toFixed(4)} ${ds.unit}`
+        ? T.highsRef(highsObj, ds.unit)
         : state.isModified
-          ? 'Inputs modified (custom sensitivity run)'
-          : 'HiGHS ref unavailable';
+          ? T.customInput
+          : T.noHighs;
 
     if (highsObj !== null && !state.isModified) {
       const relDiff = Math.abs(sol.objectiveValue - highsObj) / Math.max(1, Math.abs(highsObj));
       el.kpiDiff.textContent = relDiff.toExponential(2);
-      el.kpiDiffSub.textContent = relDiff <= 1e-6 ? 'PASS (<= 1e-6)' : 'CHECK (> 1e-6)';
+      el.kpiDiffSub.textContent = relDiff <= 1e-6 ? T.passDiff : T.checkDiff;
     } else {
-      el.kpiDiff.textContent = 'Custom';
-      el.kpiDiffSub.textContent = 'Reset inputs to compare with HiGHS';
+      el.kpiDiff.textContent = T.custom;
+      el.kpiDiffSub.textContent = T.resetCompare;
     }
 
     const maxViol = computeMaxViolation(ds, sol.x);
     el.kpiViol.textContent = maxViol.toExponential(2);
-    el.kpiViolSub.textContent = maxViol <= 1e-7 ? 'OPTIMAL · Feasible' : 'Constraint residual warning';
+    el.kpiViolSub.textContent = maxViol <= 1e-7 ? T.feasible : T.residualWarn;
   } else {
-    el.kpiObj.textContent = 'INFEASIBLE';
-    el.kpiObjSub.textContent = 'No feasible mix under current bounds';
+    el.kpiObj.textContent = T.infeasible;
+    el.kpiObjSub.textContent = T.infeasibleSub;
     el.kpiDiff.textContent = '—';
-    el.kpiDiffSub.textContent = 'Adjust Min/Max bounds';
+    el.kpiDiffSub.textContent = T.adjustBounds;
     el.kpiViol.textContent = '—';
-    el.kpiViolSub.textContent = 'INFEASIBLE';
+    el.kpiViolSub.textContent = T.infeasible;
   }
 
   const timeMain = state.lastBenchMedianMs !== null ? `${state.lastBenchMedianMs.toFixed(3)} ms` : `${singleMs.toFixed(3)} ms`;
-  el.kpiTime.textContent = `${timeMain} · ${sol.iterations} pivots`;
+  el.kpiTime.textContent = `${timeMain} · ${T.pivots(sol.iterations)}`;
   el.kpiTimeSub.textContent =
-    state.lastBenchMedianMs !== null
-      ? `50× median (${singleMs.toFixed(3)} ms single)`
-      : `Single run (${highs ? `HiGHS: ${highs.medianMs.toFixed(3)} ms` : 'click 50× for median'})`;
+    state.lastBenchMedianMs !== null ? T.medianSub(singleMs) : T.singleSub(highs);
 
   renderVariablesEditor(sol.feasible ? sol.x : null);
   renderConstraints(ds, sol);
@@ -297,7 +386,7 @@ function solveAndRender(benchMedianMs = null) {
 
 function run50xBenchmark() {
   const problem = buildLpProblem(state.workingCopy);
-  solveLinearProgram(problem); // warm-up
+  solveLinearProgram(problem);
   const timings = [];
   for (let i = 0; i < 50; i++) {
     const t0 = performance.now();
@@ -352,9 +441,7 @@ function runAll5Benchmarks() {
   }
 
   el.allBadge.className = `status-pill ${allPassed ? 'ok' : 'err'}`;
-  el.allBadge.textContent = allPassed
-    ? `ALL 5 PASSED · Max Rel Diff ${maxRelDiff.toExponential(2)}`
-    : 'CHECK FAILED';
+  el.allBadge.textContent = allPassed ? T.allPassed(maxRelDiff) : T.checkFailed;
 }
 
 async function init() {

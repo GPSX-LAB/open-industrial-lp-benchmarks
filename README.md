@@ -7,7 +7,7 @@
 
 Five reproducible linear programming benchmarks across foundry metallurgy, coal blending, ready-mix concrete, animal feed, and 1D bar cutting. Each dataset cross-checks Python SciPy HiGHS against a standalone 2-Phase Simplex solver written in plain JavaScript.
 
-> **Try it in your browser (no install):** [Open Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) — load all 5 JSON datasets, inspect binding constraints and slack, run 50× timing passes, or edit material costs/bounds locally in your browser tab.
+> **Try it in your browser (no install):** [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [在线运行 (中文版)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html) — load all 5 JSON datasets, inspect binding constraints and slack, browse the 5-slide visual walkthroughs, or edit material costs/bounds locally in your browser tab.
 
 ---
 
@@ -91,7 +91,7 @@ node benchmarks/solve_js_simplex.mjs
 │   ├── solve_js_simplex.mjs   # Node 50x benchmark & cross-validation script
 │   └── solve_highs.py         # Python SciPy HiGHS reference solver
 ├── datasets/                  # 5 MIT-licensed industrial LP problem JSONs
-├── docs/                      # Static UI for the GitHub Pages interactive runner
+├── docs/                      # Static UI (English index.html + Chinese zh.html + 5-slide assets)
 ├── results/                   # Reference JSON outputs from HiGHS and JS Simplex
 └── scripts/
     └── build-pages.sh         # Assembles _site/ bundle for local preview or Pages deploy

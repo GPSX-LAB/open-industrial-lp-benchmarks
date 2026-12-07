@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工业线性规划开源基准 — 浏览器在线复现器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-title">GPSX-LAB / open-industrial-lp-benchmarks</span>
+          <span class="badge-subtle">纯浏览器端 2-Phase Simplex · 求解过程零网络请求</span>
+        </div>
+        <nav class="nav-links">
+          <a href="./index.html" class="lang-switch">English</a>
+          <a href="https://github.com/GPSX-LAB/open-industrial-lp-benchmarks" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a href="https://gpsx.io" target="_blank" rel="noopener" class="nav-accent">gpsx.io 工业工作台</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="intro">
+        <h1>工业 LP 基准在线复现与敏感性沙盒</h1>
+        <p class="subtitle">
+          无需安装 Python 或 Node，直接在浏览器标签页内复现全部 5 套 MIT 开源工业配料与下料算例，实时查看紧约束（Binding）与松弛量（Slack），或修改原料单价与上下界测试成本变化，并与 SciPy HiGHS 权威基线交叉验证。
+        </p>
+      </section>
+
+      <section class="toolbar" aria-label="数据集选择与操作">
+        <div id="dataset-tabs" class="dataset-tabs" role="tablist"></div>
+        <div class="actions">
+          <button id="btn-solve" class="btn btn-primary" type="button">立即求解</button>
+          <button id="btn-bench" class="btn" type="button">运行 50 次测速</button>
+          <button id="btn-bench-all" class="btn" type="button">一键验证全部 5 套</button>
+          <button id="btn-reset" class="btn btn-ghost" type="button">恢复默认参数</button>
+        </div>
+      </section>
+
+      <section id="dataset-meta" class="meta-bar"></section>
+
+      <section class="kpi-grid" aria-label="求解指标">
+        <article class="kpi-card">
+          <div class="kpi-label">JS 单纯形法最优成本</div>
+          <div id="kpi-obj" class="kpi-value">—</div>
+          <div id="kpi-obj-sub" class="kpi-sub">HiGHS 参考值: —</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">相对误差 (vs HiGHS)</div>
+          <div id="kpi-diff" class="kpi-value">—</div>
+          <div id="kpi-diff-sub" class="kpi-sub">门禁阈值 &le; 1e-6</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">计算耗时与迭代步数</div>
+          <div id="kpi-time" class="kpi-value">—</div>
+          <div id="kpi-time-sub" class="kpi-sub">单次求解 / 50 次中位数</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">最大约束残差</div>
+          <div id="kpi-viol" class="kpi-value">—</div>
+          <div id="kpi-viol-sub" class="kpi-sub">可行性状态</div>
+        </article>
+      </section>
+
+      <section id="all-results-panel" class="panel hidden" aria-label="全部 5 套算例交叉验证汇总">
+        <div class="panel-header">
+          <h2>全部 5 套算例交叉验证汇总（50 次中位耗时）</h2>
+          <span id="all-summary-badge" class="status-pill">—</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>算例 ID</th>
+                <th>规模</th>
+                <th>JS 最优解</th>
+                <th>HiGHS 参考值</th>
+                <th>相对误差</th>
+                <th>迭代步数</th>
+                <th>JS 中位耗时 (ms)</th>
+                <th>最大残差</th>
+              </tr>
+            </thead>
+            <tbody id="all-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="决策变量与最优配比">
+        <div class="panel-header">
+          <div>
+            <h2>决策变量与最优配比（Optimal x*）</h2>
+            <p class="panel-hint">可直接修改下方「单价 Cost」「下限 Min」或「上限 Max」，再点击<strong>立即求解</strong>查看配方变化。</p>
+          </div>
+          <a id="vertical-workbench-link" class="link-quiet" href="https://gpsx.io" target="_blank" rel="noopener">
+            打开对应行业完整工作台 &rarr;
+          </a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>原料 / 切法变量</th>
+                <th>单价 Cost</th>
+                <th>下限 Min</th>
+                <th>上限 Max</th>
+                <th>最优配比 x*</th>
+              </tr>
+            </thead>
+            <tbody id="variables-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="约束与松弛量审计">
+        <div class="panel-header">
+          <div>
+            <h2>约束校验与松弛量审计（Slack Audit）</h2>
+            <p class="panel-hint">标为 <strong>Binding（紧约束）</strong> 的条目表示余量为 0，正是这些指标卡住了最低成本上限。</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>约束条件</th>
+                <th>类型</th>
+                <th>实际计算值 LHS</th>
+                <th>目标/限值 RHS</th>
+                <th>余量 Slack</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="constraints-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="5 页图解演示">
+        <div class="panel-header">
+          <div>
+            <h2>5 页图解演示（Visual Walkthrough）</h2>
+            <p class="panel-hint">当前算例的 5 页英文核心原理与降本图解，点击任意卡片可查看大图。</p>
+          </div>
+          <span id="slides-badge" class="status-pill">5 页图解</span>
+        </div>
+        <div id="slides-grid" class="slides-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>MIT 开源协议 · GPSX LAB LLC</span>
+        <div class="footer-links">
+          <a href="https://gpsx.io/foundry/" target="_blank" rel="noopener">铸造配料</a>
+          <a href="https://gpsx.io/coal/" target="_blank" rel="noopener">动力煤混配</a>
+          <a href="https://gpsx.io/concrete/" target="_blank" rel="noopener">混凝土配比</a>
+          <a href="https://gpsx.io/feed/" target="_blank" rel="noopener">饲料配方</a>
+          <a href="https://gpsx.io/cnc/" target="_blank" rel="noopener">CNC 下料</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

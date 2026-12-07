@@ -97,6 +97,55 @@ a:hover {
   background: var(--bg);
 }
 
+.lang-switch {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.slides-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.slide-card {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg);
+  transition: border-color 0.15s ease;
+}
+
+.slide-card:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.slide-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.slide-caption {
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  .slides-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .main-content {
   padding-top: 28px;
   padding-bottom: 48px;
