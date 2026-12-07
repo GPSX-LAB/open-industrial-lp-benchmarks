@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>电厂分负荷配煤最低成本计算器 v2（离线单机版）</title>
+    <title>电厂分负荷配煤最低成本计算器 v3（评估示范版）</title>
     <style>
       :root {
         --bg: #f5f6f8;
@@ -42,10 +42,28 @@
         padding: 16px;
       }
 
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
       .header-title {
         margin: 0;
         font-size: 18px;
         font-weight: 700;
+      }
+
+      .demo-tag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e6eef8;
+        border: 1px solid rgba(255, 255, 255, 0.25);
       }
 
       .header-sub {
@@ -116,6 +134,67 @@
         border-color: var(--primary);
         color: var(--primary);
         background: var(--primary-soft);
+      }
+
+      .mode-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .mode-btn {
+        border: 1px solid var(--border);
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 9px 10px;
+        text-align: left;
+        cursor: pointer;
+        color: var(--muted);
+      }
+
+      .mode-btn strong {
+        display: block;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .mode-btn span {
+        display: block;
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      .mode-btn.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .mode-btn.active strong {
+        color: var(--primary);
+      }
+
+      .mip-bar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+
+      .mip-bar.dimmed {
+        opacity: 0.72;
+      }
+
+      .mip-bar-title {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .grid-2 {
@@ -288,6 +367,17 @@
         color: var(--text);
       }
 
+      .hero-compare {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
       .top-actions {
         display: flex;
         gap: 10px;
@@ -315,7 +405,7 @@
 
       .strip-item .s-val {
         font-weight: 700;
-        font-size: 14px;
+        font-size: 13px;
         margin-top: 2px;
         font-variant-numeric: tabular-nums;
       }
@@ -405,6 +495,30 @@
         font-size: 14px;
       }
 
+      .demo-notice {
+        margin-top: 10px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: var(--warn-soft);
+        border: 1px solid #f6d58e;
+        color: #78350f;
+        font-size: 12px;
+      }
+
+      .demo-notice.hidden {
+        display: none;
+      }
+
+      .prod-footer {
+        margin-top: 4px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px dashed var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
       .sticky-bar {
         position: fixed;
         left: 0;
@@ -459,18 +573,33 @@
   <body>
     <header class="header">
       <div class="wrap" style="padding: 0">
-        <h1 class="header-title">电厂分负荷配煤最低成本计算器 v2</h1>
-        <p class="header-sub">分负荷动态红线 · HGI/灰熔点安全约束 · 省煤与电量损益总账 · 纯本地离线运算</p>
+        <div class="header-top">
+          <h1 class="header-title">电厂分负荷配煤最低成本计算器 v3</h1>
+          <span class="demo-tag">评估示范版 · 最多 5 煤种</span>
+        </div>
+        <p class="header-sub">评估示范版 · GPSX LAB · 理论标杆(LP) vs 车间执行(MIP)双模式 · 数据不出厂纯本地计算</p>
       </div>
     </header>
 
     <main class="wrap">
       <div class="layout-grid">
         <div class="col-sticky">
+          <div id="mode-switch" class="mode-switch" role="tablist" aria-label="计算模式切换">
+            <button id="mode-btn-mip" class="mode-btn active" type="button" data-mode="mip">
+              <strong>车间执行模式 (MIP)</strong>
+              <span>限开仓数 + 最小稳定下料比例</span>
+            </button>
+            <button id="mode-btn-lp" class="mode-btn" type="button" data-mode="lp">
+              <strong>理论标杆模式 (LP)</strong>
+              <span>不限开仓与下料下限的理论极值</span>
+            </button>
+          </div>
+
           <section id="result-box" class="result-hero ok" aria-live="polite">
-            <div class="hero-label" id="hero-label">全天 3 工况加权综合煤价</div>
+            <div class="hero-label" id="hero-label">全天 3 工况加权综合煤价（车间执行 MIP）</div>
             <div id="hero-price" class="hero-price">—</div>
             <div id="hero-sub" class="hero-sub">点击「立即计算最优配比」同时测算满/中/深调 3 个负荷段</div>
+            <div id="hero-compare" class="hero-compare">—</div>
             <div id="load-summary-strip" class="summary-strip"></div>
           </section>
 
@@ -518,6 +647,24 @@
         </div>
 
         <div>
+          <section id="mip-bar" class="mip-bar">
+            <div class="mip-bar-title">
+              <span>车间执行硬约束 (MIP)</span>
+              <span id="mip-state-pill" class="pill ok">当前生效</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="mip-max-bunkers">最多开仓数 K (个)</label>
+                <input id="mip-max-bunkers" type="number" inputmode="numeric" min="1" max="5" step="1" value="3" />
+              </div>
+              <div class="field">
+                <label for="mip-min-feeder">给料机最小稳定下料 (%)</label>
+                <input id="mip-min-feeder" type="number" inputmode="decimal" min="0" max="50" step="1" value="10" />
+              </div>
+            </div>
+            <p class="note">提示：车间常因运行仓位有限（如最多开 3 仓）且皮带给料机低于 10% 易堵料，导致执行方案必须满足「要么 0%，要么 ≥10%」。</p>
+          </section>
+
           <section class="section">
             <div class="section-head">
               <h2 class="section-title">4. 各负荷段入炉红线设置</h2>
@@ -561,17 +708,23 @@
                 <input id="lim-st" type="number" inputmode="decimal" step="10" />
               </div>
             </div>
-            <p class="note">提示：高负荷可设更严的硫分/热值/灰熔点红线；半负荷或深调时可适度放宽硫分与热值上限以扩大利润。</p>
           </section>
 
           <section class="section">
             <div class="section-head">
-              <h2 class="section-title">5. 煤场来煤/分堆明细</h2>
+              <h2 class="section-title">5. 煤场来煤/分堆明细（上限 5 煤种）</h2>
               <button id="btn-add-coal" class="btn-sm primary" type="button">+ 添加煤种/堆位</button>
             </div>
             <div id="coals-list"></div>
+            <div id="demo-limit-msg" class="demo-notice hidden" role="status">
+              评估示范版最多支持 5 个煤种/堆位；生产定制版支持不限煤堆、Excel 化验单导入、分班排产单导出与离线授权码（联系 haiping@gpsx.io）。
+            </div>
             <p class="note">提示：同一煤种若煤场上下分层指标不同，可拆成两行（如「主焦煤-上层4000卡」「主焦煤-底层5000卡」）分别限制掺烧上限。</p>
           </section>
+
+          <div class="prod-footer">
+            <strong>评估示范版边界说明：</strong>本页不保存历史配方、不提供生产排班单导出；正式生产定制版支持不限煤堆数量、Excel/LIMS 化验单导入、分班组排产单导出与 Ed25519 离线授权码（纯本地零联网，联系 <code>haiping@gpsx.io</code>）。
+          </div>
         </div>
       </div>
     </main>
@@ -585,6 +738,7 @@
 
     <script>
       const TOL = 1e-9;
+      const MAX_DEMO_COALS = 5;
 
       function pivot(tableau, rows, cols, leaveRow, enterCol) {
         const diag = tableau[leaveRow][enterCol];
@@ -756,6 +910,208 @@
         return { feasible: p2.status === 'optimal', x, objectiveValue, iterations: totalIterations };
       }
 
+      function buildBaseConstraints(limits, coalList) {
+        const n = coalList.length;
+        const objective = coalList.map((c) => c.price);
+        const eqConstraints = [{ coeffs: new Array(n).fill(1), rhs: 1.0 }];
+        const leConstraints = [
+          { coeffs: coalList.map((c) => -c.gcv), rhs: -limits.gcv },
+          { coeffs: coalList.map((c) => c.s), rhs: limits.s },
+          { coeffs: coalList.map((c) => c.ash), rhs: limits.ash },
+          { coeffs: coalList.map((c) => c.tm), rhs: limits.tm },
+          { coeffs: coalList.map((c) => -c.vm), rhs: -limits.vmMin },
+          { coeffs: coalList.map((c) => c.vm), rhs: limits.vmMax },
+          { coeffs: coalList.map((c) => -c.hgi), rhs: -limits.hgi },
+          { coeffs: coalList.map((c) => -c.st), rhs: -limits.st },
+        ];
+        return { objective, eqConstraints, leConstraints };
+      }
+
+      function solveNodeSubproblem(base, fixed, L_on, U) {
+        const n = base.objective.length;
+        const activeCols = [];
+        for (let i = 0; i < n; i++) {
+          if (fixed[i] !== 0) activeCols.push(i);
+        }
+        if (activeCols.length === 0) {
+          return { feasible: false, x: new Array(n).fill(0), objectiveValue: Infinity, iterations: 0 };
+        }
+
+        const k = activeCols.length;
+        const objective = activeCols.map((orig) => base.objective[orig]);
+        const eqConstraints = base.eqConstraints.map((c) => ({
+          coeffs: activeCols.map((orig) => c.coeffs[orig]),
+          rhs: c.rhs,
+        }));
+        const leConstraints = base.leConstraints.map((c) => ({
+          coeffs: activeCols.map((orig) => c.coeffs[orig]),
+          rhs: c.rhs,
+        }));
+
+        for (let pos = 0; pos < k; pos++) {
+          const orig = activeCols[pos];
+          const lb = fixed[orig] === 1 ? L_on[orig] : 0;
+          const ub = U[orig];
+          if (lb > 1e-9) {
+            const a = new Array(k).fill(0);
+            a[pos] = -1;
+            leConstraints.push({ coeffs: a, rhs: -lb });
+          }
+          const b = new Array(k).fill(0);
+          b[pos] = 1;
+          leConstraints.push({ coeffs: b, rhs: ub });
+        }
+
+        const subSol = solveLinearProgram({ objective, eqConstraints, leConstraints });
+        const fullX = new Array(n).fill(0);
+        if (subSol.feasible) {
+          for (let pos = 0; pos < k; pos++) {
+            fullX[activeCols[pos]] = subSol.x[pos];
+          }
+        }
+        return {
+          feasible: subSol.feasible,
+          x: fullX,
+          objectiveValue: subSol.objectiveValue,
+          iterations: subSol.iterations,
+        };
+      }
+
+      function solveSingleLoadMIP(limits, coalList, mipConfig) {
+        const n = coalList.length;
+        const alpha = Math.max(0, Math.min(1, (mipConfig.minFeederPct ?? 0) / 100));
+        const K = Math.max(1, Math.min(n, Math.round(mipConfig.maxBunkers ?? n)));
+        const base = buildBaseConstraints(limits, coalList);
+
+        const U = coalList.map((c) => Math.max(0, Math.min(1, c.maxPct / 100)));
+        const L_user = coalList.map((c) => Math.max(0, Math.min(1, c.minPct / 100)));
+        const L_on = coalList.map((_, i) => Math.max(L_user[i], alpha));
+        const fixed = new Array(n).fill(-1);
+
+        for (let i = 0; i < n; i++) {
+          if (L_user[i] > 1e-9) {
+            if (L_on[i] > U[i] + 1e-9) {
+              return { feasible: false, x: new Array(n).fill(0), objectiveValue: Infinity, iterations: 0, nodesExplored: 0, activeCount: 0 };
+            }
+            fixed[i] = 1;
+          } else if (L_on[i] > U[i] + 1e-9 || U[i] <= 1e-9) {
+            fixed[i] = 0;
+          }
+        }
+
+        let bestObj = Infinity;
+        let bestSol = null;
+        let nodesExplored = 0;
+        let totalSimplexIters = 0;
+        const MAX_NODES = 2000;
+
+        function branch(curFixed) {
+          if (nodesExplored >= MAX_NODES) return;
+
+          let onCount = 0;
+          let maxCapSum = 0;
+          let minOnSum = 0;
+          for (let i = 0; i < n; i++) {
+            if (curFixed[i] === 1) {
+              onCount++;
+              minOnSum += L_on[i];
+            }
+            if (curFixed[i] !== 0) {
+              maxCapSum += U[i];
+            }
+          }
+          if (onCount > K || maxCapSum < 1 - 1e-7 || minOnSum > 1 + 1e-7) return;
+
+          nodesExplored++;
+          const nodeSol = solveNodeSubproblem(base, curFixed, L_on, U);
+          totalSimplexIters += nodeSol.iterations;
+          if (!nodeSol.feasible || nodeSol.objectiveValue >= bestObj - 1e-7) return;
+
+          const active = [];
+          let badFeederIdx = -1;
+          for (let i = 0; i < n; i++) {
+            if (nodeSol.x[i] > 1e-6) {
+              active.push(i);
+              if (curFixed[i] === -1 && nodeSol.x[i] < L_on[i] - 1e-6 && badFeederIdx === -1) {
+                badFeederIdx = i;
+              }
+            }
+          }
+
+          let allMeetMin = true;
+          for (const i of active) {
+            if (nodeSol.x[i] < L_on[i] - 1e-6) {
+              allMeetMin = false;
+              break;
+            }
+          }
+
+          if (active.length <= K && allMeetMin) {
+            bestObj = nodeSol.objectiveValue;
+            bestSol = { ...nodeSol, activeCount: active.length };
+            return;
+          }
+
+          let branchIdx = badFeederIdx;
+          if (branchIdx === -1) {
+            let smallestVal = Infinity;
+            for (const i of active) {
+              if (curFixed[i] === -1 && nodeSol.x[i] < smallestVal) {
+                smallestVal = nodeSol.x[i];
+                branchIdx = i;
+              }
+            }
+          }
+          if (branchIdx === -1) {
+            for (let i = 0; i < n; i++) {
+              if (curFixed[i] === -1) {
+                branchIdx = i;
+                break;
+              }
+            }
+          }
+          if (branchIdx === -1) return;
+
+          const order = active.length > K ? [0, 1] : [1, 0];
+          for (const val of order) {
+            const nextFixed = curFixed.slice();
+            nextFixed[branchIdx] = val;
+            branch(nextFixed);
+          }
+        }
+
+        branch(fixed);
+        if (!bestSol) {
+          return { feasible: false, x: new Array(n).fill(0), objectiveValue: Infinity, iterations: totalSimplexIters, nodesExplored, activeCount: 0 };
+        }
+        return {
+          feasible: true,
+          x: bestSol.x,
+          objectiveValue: bestSol.objectiveValue,
+          iterations: totalSimplexIters,
+          nodesExplored,
+          activeCount: bestSol.activeCount,
+        };
+      }
+
+      function solveSingleLoad(limits, coalList, mipConfig) {
+        const t0 = performance.now();
+        const n = coalList.length;
+        const base = buildBaseConstraints(limits, coalList);
+        const fixedFree = new Array(n).fill(-1);
+        const L_user = coalList.map((c) => Math.max(0, Math.min(1, c.minPct / 100)));
+        const U = coalList.map((c) => Math.max(0, Math.min(1, c.maxPct / 100)));
+        for (let i = 0; i < n; i++) {
+          if (L_user[i] > 1e-9) fixedFree[i] = 1;
+        }
+        const lpSol = solveNodeSubproblem(base, fixedFree, L_user, U);
+        lpSol.activeCount = lpSol.feasible ? lpSol.x.filter((v) => v > 1e-6).length : 0;
+
+        const mipSol = solveSingleLoadMIP(limits, coalList, mipConfig);
+        const ms = performance.now() - t0;
+        return { lp: lpSol, mip: mipSol, ms, limits };
+      }
+
       const DEFAULT_LOADS = [
         { id: 'full', name: '100% 满负荷', tons: 1200, gcv: 5350, s: 0.72, ash: 16.5, vmMin: 24.0, vmMax: 31.5, tm: 11.5, hgi: 52, st: 1230 },
         { id: 'mid', name: '75% 中负荷', tons: 1000, gcv: 5100, s: 0.85, ash: 18.5, vmMin: 23.0, vmMax: 32.0, tm: 12.5, hgi: 50, st: 1200 },
@@ -763,7 +1119,7 @@
       ];
 
       const DEFAULT_COALS = [
-        { name: '晋北高卡低硫煤', price: 890, gcv: 5850, s: 0.48, ash: 11.5, vm: 27.5, tm: 8.5, hgi: 54, st: 1320, minPct: 5, maxPct: 65 },
+        { name: '晋北高卡低硫煤', price: 890, gcv: 5850, s: 0.48, ash: 11.5, vm: 27.5, tm: 8.5, hgi: 54, st: 1320, minPct: 0, maxPct: 65 },
         { name: '神华优质动力煤', price: 820, gcv: 5500, s: 0.55, ash: 13.0, vm: 29.0, tm: 10.5, hgi: 56, st: 1240, minPct: 0, maxPct: 65 },
         { name: '陕北高挥发经济煤', price: 710, gcv: 5050, s: 0.85, ash: 16.5, vm: 33.5, tm: 12.0, hgi: 51, st: 1190, minPct: 0, maxPct: 45 },
         { name: '本地中灰混煤-上层', price: 660, gcv: 4750, s: 0.65, ash: 21.0, vm: 24.5, tm: 11.0, hgi: 48, st: 1220, minPct: 0, maxPct: 40 },
@@ -773,15 +1129,42 @@
       let loads = [];
       let coals = [];
       let activeLoadIdx = 0;
-      let lastSolutions = [];
+      let activeMode = 'mip';
+      let lastResults = [];
+
+      function getMipConfig() {
+        return {
+          maxBunkers: Math.max(1, Math.min(coals.length, Number(document.getElementById('mip-max-bunkers').value) || 3)),
+          minFeederPct: Math.max(0, Math.min(50, Number(document.getElementById('mip-min-feeder').value) || 0)),
+        };
+      }
 
       function cloneDefaults() {
         loads = JSON.parse(JSON.stringify(DEFAULT_LOADS));
         coals = JSON.parse(JSON.stringify(DEFAULT_COALS));
         activeLoadIdx = 0;
+        document.getElementById('mip-max-bunkers').value = '3';
+        document.getElementById('mip-min-feeder').value = '10';
         document.getElementById('eco-margin').value = '0.12';
         document.getElementById('eco-loss-kwh').value = '0';
         document.getElementById('eco-penalty').value = '0';
+        document.getElementById('demo-limit-msg').classList.add('hidden');
+      }
+
+      function renderModeSwitch() {
+        document.getElementById('mode-btn-mip').classList.toggle('active', activeMode === 'mip');
+        document.getElementById('mode-btn-lp').classList.toggle('active', activeMode === 'lp');
+        const bar = document.getElementById('mip-bar');
+        const pill = document.getElementById('mip-state-pill');
+        if (activeMode === 'mip') {
+          bar.classList.remove('dimmed');
+          pill.className = 'pill ok';
+          pill.textContent = '当前生效';
+        } else {
+          bar.classList.add('dimmed');
+          pill.className = 'pill warn';
+          pill.textContent = '仅作对比参考';
+        }
       }
 
       function renderLoadTabs() {
@@ -793,8 +1176,9 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `load-tab${idx === activeLoadIdx ? ' active' : ''}`;
-            const sol = lastSolutions[idx];
-            const subText = sol ? (sol.feasible ? `${sol.objectiveValue.toFixed(1)}元` : '无解') : `${ld.tons}吨`;
+            const res = lastResults[idx];
+            const sol = res ? res[activeMode] : null;
+            const subText = sol ? (sol.feasible ? `${sol.objectiveValue.toFixed(1)}元 · ${sol.activeCount}仓` : '无解') : `${ld.tons}吨`;
             btn.innerHTML = `<strong>${ld.name}</strong><span>${subText}</span>`;
             btn.addEventListener('click', () => {
               activeLoadIdx = idx;
@@ -887,13 +1271,17 @@
               return;
             }
             coals.splice(Number(e.target.dataset.del), 1);
+            document.getElementById('demo-limit-msg').classList.add('hidden');
             renderCoals();
             solveAllLoads();
           });
         });
       }
 
-      function diagnoseInfeasible(limits) {
+      function diagnoseInfeasible(limits, lpFeasible, mipCfg) {
+        if (activeMode === 'mip' && lpFeasible) {
+          return `连续 LP 有解，但受限于「最多开 ${mipCfg.maxBunkers} 仓且最小下料 ≥${mipCfg.minFeederPct}%」无法拼齐红线，请增加开仓数或降低最小下料比例`;
+        }
         const minSum = coals.reduce((s, c) => s + c.minPct, 0);
         const maxSum = coals.reduce((s, c) => s + c.maxPct, 0);
         if (minSum > 100 + 1e-6) return `各煤种「掺烧下限」之和 ${minSum.toFixed(1)}% > 100%`;
@@ -912,99 +1300,98 @@
         return '热值、硫分、灰熔点或掺烧上下限互相冲突，请适当放宽该负荷段红线';
       }
 
-      function solveSingleLoad(limits) {
-        const n = coals.length;
-        const objective = coals.map((c) => c.price);
-        const eqConstraints = [{ coeffs: new Array(n).fill(1), rhs: 1.0 }];
-        const leConstraints = [
-          { coeffs: coals.map((c) => -c.gcv), rhs: -limits.gcv },
-          { coeffs: coals.map((c) => c.s), rhs: limits.s },
-          { coeffs: coals.map((c) => c.ash), rhs: limits.ash },
-          { coeffs: coals.map((c) => c.tm), rhs: limits.tm },
-          { coeffs: coals.map((c) => -c.vm), rhs: -limits.vmMin },
-          { coeffs: coals.map((c) => c.vm), rhs: limits.vmMax },
-          { coeffs: coals.map((c) => -c.hgi), rhs: -limits.hgi },
-          { coeffs: coals.map((c) => -c.st), rhs: -limits.st },
-        ];
-
-        for (let j = 0; j < n; j++) {
-          const minR = Math.max(0, coals[j].minPct / 100);
-          const maxR = Math.min(1, coals[j].maxPct / 100);
-          if (minR > 0) {
-            const a = new Array(n).fill(0);
-            a[j] = -1;
-            leConstraints.push({ coeffs: a, rhs: -minR });
-          }
-          const b = new Array(n).fill(0);
-          b[j] = 1;
-          leConstraints.push({ coeffs: b, rhs: maxR });
-        }
-
-        const t0 = performance.now();
-        const sol = solveLinearProgram({ objective, eqConstraints, leConstraints });
-        const ms = performance.now() - t0;
-        return { ...sol, ms, limits };
-      }
-
-      function solveAllLoads() {
-        lastSolutions = loads.map((ld) => solveSingleLoad(ld));
-        renderLoadTabs();
-
-        const avgPrice = coals.reduce((s, c) => s + c.price, 0) / coals.length;
+      function aggregateAllLoads(key) {
         let totalTons = 0;
         let totalCost = 0;
         let allOk = true;
-        let totalMs = 0;
-
-        lastSolutions.forEach((sol, idx) => {
+        let badIdx = -1;
+        lastResults.forEach((res, idx) => {
+          const sol = res[key];
           const t = Math.max(0, loads[idx].tons);
-          totalMs += sol.ms;
           if (!sol.feasible) {
+            if (allOk) badIdx = idx;
             allOk = false;
           } else {
             totalTons += t;
             totalCost += sol.objectiveValue * t;
           }
         });
+        return {
+          allOk,
+          badIdx,
+          totalTons,
+          totalCost,
+          weightedPrice: totalTons > 0 ? totalCost / totalTons : Infinity,
+        };
+      }
+
+      function solveAllLoads() {
+        const mipCfg = getMipConfig();
+        lastResults = loads.map((ld) => solveSingleLoad(ld, coals, mipCfg));
+        renderModeSwitch();
+        renderLoadTabs();
+
+        const avgPrice = coals.reduce((s, c) => s + c.price, 0) / coals.length;
+        const lpAgg = aggregateAllLoads('lp');
+        const mipAgg = aggregateAllLoads('mip');
+        const curAgg = activeMode === 'mip' ? mipAgg : lpAgg;
+        const totalMs = lastResults.reduce((s, r) => s + r.ms, 0);
 
         const hero = document.getElementById('result-box');
+        const heroLabel = document.getElementById('hero-label');
         const heroPrice = document.getElementById('hero-price');
         const heroSub = document.getElementById('hero-sub');
+        const heroCompare = document.getElementById('hero-compare');
         const strip = document.getElementById('load-summary-strip');
 
-        strip.innerHTML = lastSolutions
-          .map((sol, idx) => {
+        heroLabel.textContent =
+          activeMode === 'mip'
+            ? `全天 3 工况加权综合煤价（车间执行 MIP · ≤${mipCfg.maxBunkers}仓 · ≥${mipCfg.minFeederPct}%）`
+            : '全天 3 工况加权综合煤价（理论标杆 LP · 连续最优下界）';
+
+        strip.innerHTML = lastResults
+          .map((res, idx) => {
             const ld = loads[idx];
+            const sol = res[activeMode];
             return `
               <div class="strip-item">
                 <div class="s-name">${ld.name} (${ld.tons}t)</div>
                 <div class="s-val" style="color:${sol.feasible ? '#137333' : '#c5221f'}">
-                  ${sol.feasible ? `${sol.objectiveValue.toFixed(1)} 元/t` : '无可行解'}
+                  ${sol.feasible ? `${sol.objectiveValue.toFixed(1)} 元 · 开${sol.activeCount}仓` : '无可行解'}
                 </div>
               </div>
             `;
           })
           .join('');
 
+        if (lpAgg.allOk && mipAgg.allOk && curAgg.totalTons > 0) {
+          const diffPerTon = mipAgg.weightedPrice - lpAgg.weightedPrice;
+          const diffDaily = mipAgg.totalCost - lpAgg.totalCost;
+          heroCompare.textContent = `理论标杆(LP): ${lpAgg.weightedPrice.toFixed(2)} 元/吨 · 车间执行(MIP): ${mipAgg.weightedPrice.toFixed(2)} 元/吨 · 设备约束溢价: +${diffPerTon.toFixed(2)} 元/吨 (+${diffDaily.toFixed(0)} 元/天)`;
+        } else if (lpAgg.allOk && !mipAgg.allOk) {
+          heroCompare.textContent = `理论标杆(LP): ${lpAgg.weightedPrice.toFixed(2)} 元/吨 · 车间执行(MIP): 当前开仓/最小下料约束下部分负荷段无解`;
+        } else {
+          heroCompare.textContent = '理论标杆(LP)与车间执行(MIP)均存在无解负荷段，请放宽红线';
+        }
+
         let dailyFuelSave = 0;
-        if (allOk && totalTons > 0) {
-          const weightedPrice = totalCost / totalTons;
-          const savePerTon = avgPrice - weightedPrice;
-          dailyFuelSave = savePerTon * totalTons;
+        if (curAgg.allOk && curAgg.totalTons > 0) {
+          const savePerTon = avgPrice - curAgg.weightedPrice;
+          dailyFuelSave = savePerTon * curAgg.totalTons;
           hero.className = 'result-hero ok';
-          heroPrice.textContent = `${weightedPrice.toFixed(2)} 元/吨`;
+          heroPrice.textContent = `${curAgg.weightedPrice.toFixed(2)} 元/吨`;
           heroSub.textContent =
             savePerTon > 0
-              ? `3 个负荷段全达标 · 相比均价(${avgPrice.toFixed(1)}元)每天省燃料费 ${dailyFuelSave.toFixed(0)} 元（总耗时 ${totalMs.toFixed(2)} ms）`
-              : `3 个负荷段均找到最低成本方案（总耗时 ${totalMs.toFixed(2)} ms）`;
+              ? `3 个负荷段全达标 · 相比均价(${avgPrice.toFixed(1)}元)每天省燃料费 ${dailyFuelSave.toFixed(0)} 元（耗时 ${totalMs.toFixed(2)} ms）`
+              : `3 个负荷段均找到最低成本方案（耗时 ${totalMs.toFixed(2)} ms）`;
         } else {
           hero.className = 'result-hero err';
           heroPrice.textContent = '部分负荷段无解 (INFEASIBLE)';
-          const badIdx = lastSolutions.findIndex((s) => !s.feasible);
-          heroSub.textContent = `${loads[badIdx].name}：${diagnoseInfeasible(loads[badIdx])}`;
+          const badIdx = curAgg.badIdx;
+          heroSub.textContent = `${loads[badIdx].name}：${diagnoseInfeasible(loads[badIdx], lastResults[badIdx].lp.feasible, mipCfg)}`;
         }
 
-        renderProfitAudit(dailyFuelSave, allOk);
+        renderProfitAudit(dailyFuelSave, curAgg.allOk);
         renderActiveLoadDetail();
       }
 
@@ -1017,11 +1404,11 @@
 
         const out = document.getElementById('profit-output');
         if (!allOk) {
-          out.innerHTML = '<div style="color:#c5221f">存在无解负荷段，请先调整红线后再对比综合净收益。</div>';
+          out.innerHTML = '<div style="color:#c5221f">当前模式存在无解负荷段，请先调整约束后再对比综合净收益。</div>';
           return;
         }
         out.innerHTML = `
-          <div class="profit-row"><span>全天配煤燃料节省（vs 均价）</span><span style="color:#137333">+${dailyFuelSave.toFixed(0)} 元/天</span></div>
+          <div class="profit-row"><span>全天配煤燃料节省（${activeMode.toUpperCase()} vs 均价）</span><span style="color:${dailyFuelSave >= 0 ? '#137333' : '#c5221f'}">${dailyFuelSave >= 0 ? '+' : ''}${dailyFuelSave.toFixed(0)} 元/天</span></div>
           <div class="profit-row"><span>预计少发电边际损失（${lossWanKwh} 万kWh）</span><span style="color:#b45309">-${powerLossYuan.toFixed(0)} 元/天</span></div>
           <div class="profit-row"><span>环保/考核预估扣款</span><span style="color:#b45309">-${penalty.toFixed(0)} 元/天</span></div>
           <div class="profit-row total">
@@ -1033,34 +1420,40 @@
 
       function renderActiveLoadDetail() {
         const ld = loads[activeLoadIdx];
-        const sol = lastSolutions[activeLoadIdx];
+        const res = lastResults[activeLoadIdx];
+        const sol = res ? res[activeMode] : null;
+        const mipCfg = getMipConfig();
         const badge = document.getElementById('solve-badge');
         const mixOut = document.getElementById('mix-output');
         const qualOut = document.getElementById('quality-output');
 
         if (!sol || !sol.feasible) {
           badge.className = 'pill err';
-          badge.textContent = `${ld.name} · 无解`;
-          mixOut.innerHTML = `<p class="note" style="color:#c5221f">${diagnoseInfeasible(ld)}</p>`;
+          badge.textContent = `${activeMode.toUpperCase()} · ${ld.name} · 无解`;
+          mixOut.innerHTML = `<p class="note" style="color:#c5221f">${diagnoseInfeasible(ld, res?.lp?.feasible, mipCfg)}</p>`;
           qualOut.innerHTML = '';
           return;
         }
 
         badge.className = 'pill ok';
-        badge.textContent = `${ld.name} · ${sol.iterations} 步`;
+        badge.textContent =
+          activeMode === 'mip'
+            ? `MIP · ${ld.name} · 开${sol.activeCount}仓 · ${sol.nodesExplored}节点`
+            : `LP · ${ld.name} · 开${sol.activeCount}仓 · ${sol.iterations}步`;
 
         mixOut.innerHTML = coals
           .map((c, i) => {
             const pct = sol.x[i] * 100;
             const tons = sol.x[i] * ld.tons;
+            const isOff = pct < 0.01;
             return `
               <div class="mix-row">
                 <div>
-                  <div class="mix-name">${c.name || '未命名煤种'}</div>
+                  <div class="mix-name">${c.name || '未命名煤种'} ${isOff ? '<span class="pill" style="background:#eef0f3;color:#5c6878">停仓 0%</span>' : ''}</div>
                   <div class="mix-meta">单价 ${c.price} 元 · 热值 ${c.gcv} · 硫 ${c.s}% · HGI ${c.hgi}</div>
                 </div>
                 <div class="mix-val">
-                  <div class="mix-pct" style="${pct < 0.01 ? 'color:#9aa5b1' : ''}">${pct.toFixed(2)}%</div>
+                  <div class="mix-pct" style="${isOff ? 'color:#9aa5b1' : ''}">${pct.toFixed(2)}%</div>
                   <div class="mix-tons">${tons.toFixed(1)} 吨</div>
                 </div>
               </div>
@@ -1130,7 +1523,20 @@
         flashAndScrollIfNeeded(scrollTop);
       }
 
+      document.getElementById('mode-btn-mip').addEventListener('click', () => {
+        activeMode = 'mip';
+        solveAllLoads();
+      });
+      document.getElementById('mode-btn-lp').addEventListener('click', () => {
+        activeMode = 'lp';
+        solveAllLoads();
+      });
       document.getElementById('btn-add-coal').addEventListener('click', () => {
+        if (coals.length >= MAX_DEMO_COALS) {
+          document.getElementById('demo-limit-msg').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('demo-limit-msg').classList.add('hidden');
         coals.push({ name: `新煤种 ${coals.length + 1}`, price: 750, gcv: 5200, s: 0.7, ash: 15.0, vm: 28.0, tm: 10.0, hgi: 52, st: 1220, minPct: 0, maxPct: 50 });
         renderCoals();
       });
@@ -1138,7 +1544,7 @@
       document.getElementById('btn-reset').addEventListener('click', () => handleReset(true));
       document.getElementById('btn-calc-top').addEventListener('click', () => handleCalc(false));
       document.getElementById('btn-reset-top').addEventListener('click', () => handleReset(false));
-      ['eco-margin', 'eco-loss-kwh', 'eco-penalty'].forEach((id) => {
+      ['eco-margin', 'eco-loss-kwh', 'eco-penalty', 'mip-max-bunkers', 'mip-min-feeder'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => solveAllLoads());
       });
 
