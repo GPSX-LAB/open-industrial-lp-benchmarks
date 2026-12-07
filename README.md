@@ -1,6 +1,15 @@
 # Open Industrial LP Benchmarks
 
+[![LP Benchmark Cross-Check](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml/badge.svg)](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml)
+[![Live Browser Runner](https://img.shields.io/badge/Live_Runner-GitHub_Pages-1f6feb)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/JS_Simplex-Zero_Dependencies-30363d)](./benchmarks/simplex-core.mjs)
+
 Five reproducible linear programming benchmarks across foundry metallurgy, coal blending, ready-mix concrete, animal feed, and 1D bar cutting. Each dataset cross-checks Python SciPy HiGHS against a standalone 2-Phase Simplex solver written in plain JavaScript.
+
+> **Try it in your browser (no install):** [Open Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) — load all 5 JSON datasets, inspect binding constraints and slack, run 50× timing passes, or edit material costs/bounds locally in your browser tab.
+
+---
 
 ## Why This Repo Exists
 
@@ -13,9 +22,27 @@ For single-plant formulations with 6 to 25 materials, a plain JS 2-Phase Simplex
 
 ---
 
+## Solver Scope & Architecture
+
+```mermaid
+flowchart LR
+  D["datasets/*.json<br/>(6-11 vars, 14-21 rows)"] --> PY["benchmarks/solve_highs.py<br/>SciPy HiGHS Reference"]
+  D --> JS["benchmarks/simplex-core.mjs<br/>Plain JS 2-Phase Simplex"]
+  JS --> NODE["benchmarks/solve_js_simplex.mjs<br/>Node 50x Benchmark + Parity Gate"]
+  JS --> WEB["docs/<br/>GitHub Pages Live Runner"]
+  PY -->|"Rel. Diff <= 3.39e-16"| NODE
+```
+
+| Workload | Recommended Solver | Rationale |
+| :--- | :--- | :--- |
+| Single-plant blending / cutting LP (5–25 vars) | **Plain JS 2-Phase Simplex** | Runs in-heap in V8 without WASM bundles or server uploads |
+| Large sparse LP or MILP with integer cuts | **Native / Server SciPy HiGHS** | Sparse presolve and branch-and-cut scale to thousands of vars |
+
+---
+
 ## Benchmark Results
 
-Measured locally over 50 timed iterations per dataset after one warm-up run. Both scripts solve the exact same JSON matrices under `datasets/`:
+Measured locally over 50 timed iterations per dataset after one warm-up run. Both scripts solve the exact same JSON matrices under [`datasets/`](./datasets):
 
 | Dataset | Standard | Size | HiGHS Optimal | JS Simplex Optimal | Rel. Diff | JS Pivots | JS Median ms | HiGHS Median ms |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -25,13 +52,17 @@ Measured locally over 50 timed iterations per dataset after one warm-up run. Bot
 | `04-feed-broiler-grower` | NRC Broiler Grower | 8 × 21 | `$334.8679/t` | `$334.8679/t` | `3.39e-16` | 22 | `0.039` | `0.175` |
 | `05-cnc-bar-cutting-patterns` | 1D Gilmore–Gomory LP | 11 × 15 | `$8825.8681/batch` | `$8825.8681/batch` | `0.00e+0` | 10 | `0.017` | `0.143` |
 
-On small matrices with 6 to 11 variables, `scipy.optimize.linprog` spends ~0.15 ms in Python-to-C++ array marshaling, while the V8 JS tableau completes 9 to 22 pivots in-heap. For large sparse matrices or MILP models with integer variables, sparse native HiGHS is the appropriate solver.
-
-Max constraint violation across all five optimal solutions is `<= 4.55e-13`. Max objective relative difference against SciPy HiGHS is `3.39e-16`.
+On small matrices with 6 to 11 variables, `scipy.optimize.linprog` spends ~0.15 ms in Python-to-C++ array marshaling, while the V8 JS tableau completes 9 to 22 pivots in-heap. Max constraint violation across all five optimal solutions is `<= 4.55e-13`, and max objective relative difference against SciPy HiGHS is `3.39e-16`.
 
 ---
 
-## Reproduce Locally
+## Run Online or Locally
+
+### Option 1: Online in Browser (Zero Setup)
+
+Open the **[Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)** hosted on GitHub Pages to run single solves, 50× timing passes, slack/binding-constraint audits, and cost/bound sensitivity edits directly in your browser.
+
+### Option 2: Reproduce Locally (Python + Node.js)
 
 Requirements: Python 3 with `scipy` installed, plus Node.js 18 or newer.
 
@@ -48,6 +79,26 @@ node benchmarks/solve_js_simplex.mjs
 
 ---
 
+## Repository Structure
+
+```text
+.
+├── .github/workflows/
+│   ├── benchmark.yml          # CI: SciPy HiGHS vs JS Simplex parity gate (<= 1e-6)
+│   └── pages.yml              # CD: builds and deploys the GitHub Pages live runner
+├── benchmarks/
+│   ├── simplex-core.mjs       # Zero-dependency 2-Phase Simplex ESM module (Node + Browser)
+│   ├── solve_js_simplex.mjs   # Node 50x benchmark & cross-validation script
+│   └── solve_highs.py         # Python SciPy HiGHS reference solver
+├── datasets/                  # 5 MIT-licensed industrial LP problem JSONs
+├── docs/                      # Static UI for the GitHub Pages interactive runner
+├── results/                   # Reference JSON outputs from HiGHS and JS Simplex
+└── scripts/
+    └── build-pages.sh         # Assembles _site/ bundle for local preview or Pages deploy
+```
+
+---
+
 ## Datasets
 
 Each JSON file under [`datasets/`](./datasets) uses synthetic reference prices and public standard ranges. No proprietary customer or plant data is included.
@@ -60,9 +111,9 @@ Each JSON file under [`datasets/`](./datasets) uses synthetic reference prices a
 
 ---
 
-## Browser Calculators
+## Full Industry Workbenches
 
-The same client-side 2-Phase Simplex engine is used in the interactive browser calculators at [GPSX LAB](https://gpsx.io/?utm_source=github&utm_medium=benchmark):
+The same client-side 2-Phase Simplex engine powers the interactive industry calculators at [GPSX LAB](https://gpsx.io/?utm_source=github&utm_medium=benchmark):
 
 | Industry Calculator | Live Browser Workbench |
 | :--- | :--- |

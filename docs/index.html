@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Industrial LP Benchmarks — Live Browser Runner</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-title">GPSX-LAB / open-industrial-lp-benchmarks</span>
+          <span class="badge-subtle">Client-side 2-Phase Simplex · Zero network calls during solve</span>
+        </div>
+        <nav class="nav-links">
+          <a href="https://github.com/GPSX-LAB/open-industrial-lp-benchmarks" target="_blank" rel="noopener">GitHub Repo</a>
+          <a href="https://gpsx.io" target="_blank" rel="noopener" class="nav-accent">gpsx.io Workbench</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="intro">
+        <h1>Interactive LP Benchmark Runner</h1>
+        <p class="subtitle">
+          Reproduce all five MIT-licensed industrial blending and cutting-stock datasets directly in your browser tab,
+          inspect binding constraints and slack, or edit costs and bounds to test sensitivity against SciPy HiGHS baselines.
+        </p>
+      </section>
+
+      <section class="toolbar" aria-label="Dataset selection and actions">
+        <div id="dataset-tabs" class="dataset-tabs" role="tablist"></div>
+        <div class="actions">
+          <button id="btn-solve" class="btn btn-primary" type="button">Solve Current</button>
+          <button id="btn-bench" class="btn" type="button">Run 50× Benchmark</button>
+          <button id="btn-bench-all" class="btn" type="button">Verify All 5 Datasets</button>
+          <button id="btn-reset" class="btn btn-ghost" type="button">Reset Inputs</button>
+        </div>
+      </section>
+
+      <section id="dataset-meta" class="meta-bar"></section>
+
+      <section class="kpi-grid" aria-label="Solver metrics">
+        <article class="kpi-card">
+          <div class="kpi-label">JS Simplex Objective</div>
+          <div id="kpi-obj" class="kpi-value">—</div>
+          <div id="kpi-obj-sub" class="kpi-sub">HiGHS ref: —</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Rel. Diff vs HiGHS</div>
+          <div id="kpi-diff" class="kpi-value">—</div>
+          <div id="kpi-diff-sub" class="kpi-sub">Tolerance &le; 1e-6</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Latency &amp; Pivots</div>
+          <div id="kpi-time" class="kpi-value">—</div>
+          <div id="kpi-time-sub" class="kpi-sub">Single run / 50× median</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Max Constraint Violation</div>
+          <div id="kpi-viol" class="kpi-value">—</div>
+          <div id="kpi-viol-sub" class="kpi-sub">Feasibility status</div>
+        </article>
+      </section>
+
+      <section id="all-results-panel" class="panel hidden" aria-label="All 5 datasets verification summary">
+        <div class="panel-header">
+          <h2>All 5 Datasets Verification Summary (50× Median)</h2>
+          <span id="all-summary-badge" class="status-pill">—</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Size</th>
+                <th>JS Optimal</th>
+                <th>HiGHS Ref</th>
+                <th>Rel. Diff</th>
+                <th>Pivots</th>
+                <th>JS Median (ms)</th>
+                <th>Max Viol.</th>
+              </tr>
+            </thead>
+            <tbody id="all-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Decision variables and optimal mix">
+        <div class="panel-header">
+          <div>
+            <h2>Decision Variables &amp; Optimal Mix</h2>
+            <p class="panel-hint">Edit Cost, Min, or Max below and click <strong>Solve Current</strong> to test sensitivity.</p>
+          </div>
+          <a id="vertical-workbench-link" class="link-quiet" href="https://gpsx.io" target="_blank" rel="noopener">
+            Open full industry workbench &rarr;
+          </a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Cost</th>
+                <th>Min Bound</th>
+                <th>Max Bound</th>
+                <th>Optimal x*</th>
+              </tr>
+            </thead>
+            <tbody id="variables-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Constraint and slack audit">
+        <div class="panel-header">
+          <div>
+            <h2>Constraint &amp; Slack Audit</h2>
+            <p class="panel-hint">Binding constraints (slack &le; 1e-6) are highlighted so you can see which bounds drive the optimum.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Constraint</th>
+                <th>Type</th>
+                <th>Computed LHS</th>
+                <th>RHS</th>
+                <th>Slack</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="constraints-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>MIT License · GPSX LAB LLC</span>
+        <div class="footer-links">
+          <a href="https://gpsx.io/foundry/" target="_blank" rel="noopener">Foundry</a>
+          <a href="https://gpsx.io/coal/" target="_blank" rel="noopener">Coal</a>
+          <a href="https://gpsx.io/concrete/" target="_blank" rel="noopener">Concrete</a>
+          <a href="https://gpsx.io/feed/" target="_blank" rel="noopener">Feed</a>
+          <a href="https://gpsx.io/cnc/" target="_blank" rel="noopener">CNC</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

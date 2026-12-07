@@ -1,0 +1,37 @@
+name: LP Benchmark Cross-Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  cross-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install SciPy
+        run: python3 -m pip install --upgrade pip scipy
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run SciPy HiGHS reference solver
+        run: python3 benchmarks/solve_highs.py
+
+      - name: Run JS 2-Phase Simplex & assert <= 1e-6 parity
+        run: node benchmarks/solve_js_simplex.mjs
+
+      - name: Verify Pages bundle build
+        run: bash scripts/build-pages.sh
