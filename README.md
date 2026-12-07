@@ -4,7 +4,7 @@ Five reproducible linear programming benchmarks across foundry metallurgy, coal 
 
 ## Why This Repo Exists
 
-This repo came out of working sessions with a steel plant, a coking plant, and two engineering design institutes. Across those plants, daily material blending still ran in Excel Solver workbooks, where two limits showed up quickly when scrap, alloy, or seam assays changed:
+This repo came out of working sessions with steel plants, coking plants, and engineering design institutes. Across those plants, daily material blending still ran in Excel Solver workbooks, where two limits showed up quickly when scrap, alloy, or seam assays changed:
 
 - **Silent infeasibility**: spreadsheets report no feasible mix without showing which bound locked the system.
 - **Data boundary rules**: many plants cannot send raw-material prices or proprietary formulations to a cloud API or load large WASM binaries behind strict shop-floor proxies.
