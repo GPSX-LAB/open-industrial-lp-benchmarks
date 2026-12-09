@@ -71,6 +71,24 @@ Full 5-slide interactive carousels for all five benchmarks are available in the 
 
 ---
 
+## v2-milp: Industrial MILP & VIPR v1.1 Audit Suite
+
+Two anonymized mixed-integer linear programming (MILP) extensions under [`v2-milp/`](./v2-milp/README.md) model discrete plant shift decisions in standard MPS format (`INTORG`/`INTEND`, `LI`/`UI`/`BV` bounds) and cross-check **SciPy HiGHS** (`scipy.optimize.milp`) against the **Rudra C++20 Engine** ([`rudra-core-infra/Rudra-Engine-Benchmarks`](https://github.com/rudra-core-infra/Rudra-Engine-Benchmarks)):
+
+| Instance | Size (Vars / Int+Bin / Rows) | LP Relaxation | MILP Optimum | Exact-Rational Audit Status (`verify_vipr.py`) |
+| :--- | :---: | :---: | :---: | :--- |
+| [`05-cnc-bar-cutting-milp.mps`](./v2-milp/datasets/05-cnc-bar-cutting-milp.mps) | 11 / 11 / 4 | `$8825.8681` | `$8845.0000` (`+0.22%`) | **Full MILP VIPR v1.1 Certified** (`RTP [8845, 8845]`, `206 DER` steps, `0` errors; alternate optimal `.sol` at `0.00e+0` residuals) |
+| [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773` (`+2.22%`) | **Primal `.sol` Verified** (`7.07e-14` row residual, `0.00e+0` bound/int) + **Root-LP VIPR Bound Certified** (`RTP [12521.6809, inf]`, `1 DER` step) |
+
+Timing numbers are recorded with explicit host boundaries (`Apple M4` Python `scipy.optimize.milp` 20-run median vs. Rudra self-reported AMD Ryzen 5 8600G `elapsed_ms`), without cross-machine speedup extrapolation. Standard file-level checksums are published in [`v2-milp/results/rudra/SHA256SUMS.txt`](./v2-milp/results/rudra/SHA256SUMS.txt).
+
+```bash
+python3 v2-milp/benchmarks/solve_milp_highs.py
+python3 v2-milp/benchmarks/verify_vipr.py
+```
+
+---
+
 ## Run Online or Locally
 
 ### Option 1: Online in Browser (Zero Setup)
@@ -99,7 +117,7 @@ node benchmarks/solve_js_simplex.mjs
 ```text
 .
 ├── .github/workflows/
-│   ├── benchmark.yml          # CI: SciPy HiGHS vs JS Simplex parity gate (<= 1e-6)
+│   ├── benchmark.yml          # CI: v1 HiGHS vs JS parity gate + v2-milp HiGHS & VIPR v1.1 audit
 │   └── pages.yml              # CD: builds and deploys the GitHub Pages live runner
 ├── benchmarks/
 │   ├── simplex-core.mjs       # Zero-dependency 2-Phase Simplex ESM module (Node + Browser)
@@ -108,8 +126,13 @@ node benchmarks/solve_js_simplex.mjs
 ├── datasets/                  # 5 MIT-licensed industrial LP problem JSONs
 ├── docs/                      # Static UI (English index.html + Chinese zh.html + 5-slide assets)
 ├── results/                   # Reference JSON outputs from HiGHS and JS Simplex
-└── scripts/
-    └── build-pages.sh         # Assembles _site/ bundle for local preview or Pages deploy
+├── scripts/
+│   └── build-pages.sh         # Assembles _site/ bundle for local preview or Pages deploy
+└── v2-milp/                   # Industrial MILP .mps suite, HiGHS vs Rudra results, VIPR v1.1 verifier
+    ├── README.md              # Formulations, exact-rational audit findings, and hardware/timing notes
+    ├── benchmarks/            # solve_milp_highs.py and exact-rational verify_vipr.py
+    ├── datasets/              # 05-cnc-bar-cutting-milp.mps & 06-multiload-foundry-blend-milp.mps
+    └── results/               # highs-milp-results.json & verified rudra/ (.sol, .json, .vipr, SHA256SUMS.txt)
 ```
 
 ---

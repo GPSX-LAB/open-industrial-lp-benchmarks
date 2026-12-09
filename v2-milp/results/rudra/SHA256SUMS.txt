@@ -1,0 +1,6 @@
+967af317348b9cc3482d4109bbcb23de9f76c0f6031790634d1519ccd35c3b61  05-cnc-bar-cutting-milp.json
+c0b1fdafe713112b66cad8fa4f4286cfdf7b3eb8b905156f35a8dafc73e43b2e  05-cnc-bar-cutting-milp.sol
+0ea0eaa130af339f769759a83333443e75287996dda36128f74dbecb1a48daf9  05-cnc-bar-cutting-milp.vipr
+17cd13262824ab4c70220571b05d391affc10d34303e2ca9221f4a82adb2185f  06-multiload-foundry-blend-milp.json
+0add7a1a0dafd9f9dc8820dd1b74c683ce3a39b018fe4cc82ef565bf384aa950  06-multiload-foundry-blend-milp.sol
+1c7771c325c7f03bee00265f2b28079b52ef3bd0446e294f993a2d6284b57ef2  06-multiload-foundry-blend-milp.vipr

@@ -33,5 +33,11 @@ jobs:
       - name: Run JS 2-Phase Simplex & assert <= 1e-6 parity
         run: node benchmarks/solve_js_simplex.mjs
 
+      - name: Run v2-milp SciPy HiGHS benchmark
+        run: python3 v2-milp/benchmarks/solve_milp_highs.py
+
+      - name: Verify v2-milp exact-rational .sol & VIPR v1.1 proofs
+        run: python3 v2-milp/benchmarks/verify_vipr.py
+
       - name: Verify Pages bundle build
         run: bash scripts/build-pages.sh
