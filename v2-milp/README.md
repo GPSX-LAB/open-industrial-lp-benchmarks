@@ -30,6 +30,8 @@ Audited from the raw `.mps` files using independent Python `fractions.Fraction` 
 | `05-cnc-bar-cutting-milp.mps` | `$8845.0000` | `$8845.0000` (alternate optimum: 5 pattern vars differ, same 61 bars) | `0.00e+0` / `0.00e+0` / `0.00e+0` | **Full MILP VIPR v1.1 Certified** — `RTP range [8845, 8845]`, `SOL` verified (`sol0 = 8845`), `206 DER` steps, `0` DER errors, `0` undischarged assumptions |
 | `06-multiload-foundry-blend-milp.mps` | `$12799.577278` | `$12799.577278` (0 vars differ vs HiGHS) | `7.07e-14` / `0.00e+0` / `0.00e+0` | **Primal `.sol` Verified + Root-LP VIPR Bound Certified** — `RTP range [12521.6809, inf]`, `SOL=[]`, `1 DER` step, `0` DER errors, `0` undischarged assumptions (`proves_exact_opt = false`; full B&B tree proof is not encoded in the current `.vipr`) |
 
+> Note: Per Roshan Singh's confirmation (2026-12-11), presolve and multi-node cuts fall back to the root safe dual bound in Rudra v7.5's current VIPR logger; full multi-node B&B VIPR tree emission is planned for a future Rudra release.
+
 ---
 
 ## Hardware & Timing Boundary
