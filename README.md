@@ -1,19 +1,23 @@
 # Open Industrial LP Benchmarks
 
-[中文](./README.zh-CN.md) · [Why This Repo Exists](#why-this-repo-exists) · [Benchmark Results](#benchmark-results) · [v2-milp](#v2-milp-industrial-milp--vipr-v11-audit-suite) · [Run Online or Locally](#run-online-or-locally)
+[中文](./README.zh-CN.md) · [What It Is](#what-it-is) · [Why Use It](#why-use-it) · [What It Can Do](#what-it-can-do) · [What Is Working Today](#what-is-working-today) · [Run Online or Locally](#run-online-or-locally)
 
 [![LP Benchmark Cross-Check](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml/badge.svg)](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml)
 [![Live Browser Runner](https://img.shields.io/badge/Live_Runner-GitHub_Pages-1f6feb)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/JS_Simplex-Zero_Dependencies-30363d)](./benchmarks/simplex-core.mjs)
 
-Five reproducible linear programming benchmarks across foundry metallurgy, coal blending, ready-mix concrete, animal feed, and 1D bar cutting. Each dataset cross-checks Python SciPy HiGHS against a standalone 2-Phase Simplex solver written in plain JavaScript.
-
-> **Try it in your browser (no install):** [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [在线运行 (中文版)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html) — load all 5 JSON datasets, inspect binding constraints and slack, browse the 5-slide visual walkthroughs, or edit material costs/bounds locally in your browser tab.
+> **Try it in your browser (no install):** [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [在线运行 (中文版)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html). Load all 5 JSON datasets, inspect binding constraints and slack, browse the 5-slide visual walkthroughs, or edit material costs and bounds locally in your browser tab.
 
 ---
 
-## Why This Repo Exists
+## What It Is
+
+**Open Industrial LP Benchmarks** is an open test suite for industrial least-cost blending and cutting optimization. It packages 5 real-world factory linear programming (LP) datasets (foundry metallurgy, coal blending, ready-mix concrete, animal feed, and 1D bar cutting) and 2 discrete shift-schedule mixed-integer linear programming (MILP) instances, cross-checking Python **SciPy HiGHS** against a standalone 2-Phase Simplex solver written in plain JavaScript (`benchmarks/simplex-core.mjs`).
+
+---
+
+## Why Use It
 
 This repo came out of working sessions with steel plants, coking plants, and engineering design institutes. Across those plants, daily material blending still ran in Excel Solver workbooks, where two limits showed up quickly when scrap, alloy, or seam assays changed:
 
@@ -21,6 +25,25 @@ This repo came out of working sessions with steel plants, coking plants, and eng
 - **Data boundary rules**: many plants cannot send raw-material prices or proprietary formulations to a cloud API or load large WASM binaries behind strict shop-floor proxies.
 
 For single-plant formulations with 6 to 25 materials, a plain JS 2-Phase Simplex solver using Bland's anti-cycling rule runs directly inside the browser tab. It requires no external packages and makes no network requests.
+
+---
+
+## What It Can Do
+
+- **Run 5 Industrial Blending & Cutting Benchmarks**: Test foundry iron charges, thermal coal blends, ready-mix concrete, broiler feed, and 6000 mm stainless bar cutting under standard industry limits.
+- **Inspect Binding Constraints & Slack**: See which chemical, strength, nutritional, or stock bounds lock the minimum cost instead of guessing why a mix failed.
+- **Edit Costs & Bounds Live in Browser**: Adjust supplier prices or quality limits locally in the GitHub Pages runner and re-solve in milliseconds with no server calls.
+- **Cross-Check JS Simplex Against SciPy HiGHS**: Run automated parity checks in Node.js and Python to verify objective values and constraint residuals match SciPy HiGHS.
+- **Audit Discrete Plant Shift MILPs**: Verify integer bar counts and multi-heat furnace schedules in `v2-milp/` against SciPy HiGHS and exact-rational VIPR v1.1 proofs.
+
+---
+
+## What Is Working Today
+
+- **5/5 LP Parity Gate Verified**: All 5 JSON datasets under `datasets/` match SciPy HiGHS within `3.39e-16` max objective relative difference and `<= 4.55e-13` max constraint violation in local and GitHub Actions CI runs.
+- **2/2 MILP Instances & Exact-Rational Auditor**: `v2-milp/benchmarks/solve_milp_highs.py` and `v2-milp/benchmarks/verify_vipr.py` validate `.mps` formulations, primal `.sol` residuals, and VIPR v1.1 proof artifacts.
+- **Zero-Install Browser Runner**: Hosted on [GitHub Pages](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) (English and [Chinese](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html)) with 50x timing runs and interactive 5-slide visual briefs.
+- **CI Cross-Check Workflow**: Every push and pull request to `main` runs `.github/workflows/benchmark.yml` to verify v1 LP parity, v2 MILP solves, VIPR audits, and Pages bundle assembly.
 
 ---
 
@@ -93,11 +116,11 @@ python3 v2-milp/benchmarks/verify_vipr.py
 
 ## Run Online or Locally
 
-### Option 1: Online in Browser (Zero Setup)
+### Option 1: Run Online in Your Browser
 
-Open the **[Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)** hosted on GitHub Pages to run single solves, 50× timing passes, slack/binding-constraint audits, and cost/bound sensitivity edits directly in your browser.
+Open the **[Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)** hosted on GitHub Pages to run single solves, 50x timing passes, slack and binding-constraint audits, and cost or bound sensitivity edits directly in your browser with zero setup.
 
-### Option 2: Reproduce Locally (Python + Node.js)
+### Option 2: Reproduce Locally
 
 Requirements: Python 3 with `scipy` installed, plus Node.js 18 or newer.
 
@@ -153,15 +176,15 @@ Each JSON file under [`datasets/`](./datasets) uses synthetic reference prices a
 
 ## Full Industry Workbenches
 
-The same client-side 2-Phase Simplex engine powers the interactive industry calculators at [GPSX LAB](https://gpsx.io/?utm_source=github&utm_medium=benchmark):
+The same client-side 2-Phase Simplex engine powers the interactive industry calculators at [GPSX LAB](https://gpsx.io/):
 
 | Industry Calculator | Live Browser Workbench |
 | :--- | :--- |
-| Foundry Charge Mix | [gpsx.io/foundry/](https://gpsx.io/foundry/?utm_source=github&utm_medium=benchmark) |
-| Coal Blending | [gpsx.io/coal/](https://gpsx.io/coal/?utm_source=github&utm_medium=benchmark) |
-| Ready-Mix Concrete | [gpsx.io/concrete/](https://gpsx.io/concrete/?utm_source=github&utm_medium=benchmark) |
-| Least-Cost Feed | [gpsx.io/feed/](https://gpsx.io/feed/?utm_source=github&utm_medium=benchmark) |
-| CNC Bar and Sheet Cutting | [gpsx.io/cnc/](https://gpsx.io/cnc/?utm_source=github&utm_medium=benchmark) |
+| Foundry Charge Mix | [gpsx.io/foundry/](https://gpsx.io/foundry/) |
+| Coal Blending | [gpsx.io/coal/](https://gpsx.io/coal/) |
+| Ready-Mix Concrete | [gpsx.io/concrete/](https://gpsx.io/concrete/) |
+| Least-Cost Feed | [gpsx.io/feed/](https://gpsx.io/feed/) |
+| CNC Bar and Sheet Cutting | [gpsx.io/cnc/](https://gpsx.io/cnc/) |
 
 All solving runs inside the browser tab. Raw blend recipes, supplier prices, and assays are not uploaded during optimization.
 

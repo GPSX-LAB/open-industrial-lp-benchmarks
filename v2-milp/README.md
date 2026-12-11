@@ -1,6 +1,8 @@
 # v2-milp: Industrial MILP Benchmarks & Exact-Rational VIPR v1.1 Audit
 
-Two mixed-integer linear programming (MILP) instances extending [`open-industrial-lp-benchmarks`](../README.md) from continuous LP relaxations into executable plant shift schedules, cross-checked between **SciPy HiGHS** (`scipy.optimize.milp`) and **Rudra C++20 Engine** ([`rudra-core-infra/Rudra-Engine-Benchmarks`](https://github.com/rudra-core-infra/Rudra-Engine-Benchmarks)).
+While the v1 benchmarks allow fractional amounts, real plant shifts must round stainless bar cuts to whole 6 m bars (`05-cnc-bar-cutting-milp.mps`) and schedule consecutive furnace heats with shared scrap-yard caps, minimum feeder thresholds, and discrete alloy pallet lots (`06-multiload-foundry-blend-milp.mps`).
+
+Two mixed-integer linear programming (MILP) instances under [`v2-milp/`](./README.md) extend [`open-industrial-lp-benchmarks`](../README.md) from continuous LP relaxations into executable plant shift schedules, cross-checked between **SciPy HiGHS** (`scipy.optimize.milp`) and **Rudra C++20 Engine** ([`rudra-core-infra/Rudra-Engine-Benchmarks`](https://github.com/rudra-core-infra/Rudra-Engine-Benchmarks)).
 
 Both `.mps` files use standard MPS (`INTORG`/`INTEND` markers, `LI`/`UI`/`BV` bounds, exact decimals) with explicit binary indicators for semi-continuous charge minimums instead of `SC` dialect extensions, allowing independent exact-rational (`fractions.Fraction`) parsing and VIPR v1.1 proof checking.
 
@@ -21,14 +23,14 @@ Both `.mps` files use standard MPS (`INTORG`/`INTEND` markers, `LI`/`UI`/`BV` bo
 
 ---
 
-## Exact-Rational Audit Findings (`verify_vipr.py`)
+## Exact-Rational Audit Findings
 
 Audited from the raw `.mps` files using independent Python `fractions.Fraction` arithmetic (`v2-milp/benchmarks/verify_vipr.py`), checking `.sol` primal residuals, `.mps` <-> `.vipr` problem equivalence, `SOL` feasibility/integrality, and `DER` derivation steps (`lin` / `asm` / `uns`):
 
 | Instance | HiGHS MILP Opt | Rudra `.sol` Exact Obj | `.sol` Max Residuals (Row / Bnd / Int) | VIPR v1.1 Audit Scope & Result |
 | :--- | :---: | :---: | :---: | :--- |
-| `05-cnc-bar-cutting-milp.mps` | `$8845.0000` | `$8845.0000` (alternate optimum: 5 pattern vars differ, same 61 bars) | `0.00e+0` / `0.00e+0` / `0.00e+0` | **Full MILP VIPR v1.1 Certified** — `RTP range [8845, 8845]`, `SOL` verified (`sol0 = 8845`), `206 DER` steps, `0` DER errors, `0` undischarged assumptions |
-| `06-multiload-foundry-blend-milp.mps` | `$12799.577278` | `$12799.577278` (0 vars differ vs HiGHS) | `7.07e-14` / `0.00e+0` / `0.00e+0` | **Primal `.sol` Verified + Root-LP VIPR Bound Certified** — `RTP range [12521.6809, inf]`, `SOL=[]`, `1 DER` step, `0` DER errors, `0` undischarged assumptions (`proves_exact_opt = false`; full B&B tree proof is not encoded in the current `.vipr`) |
+| `05-cnc-bar-cutting-milp.mps` | `$8845.0000` | `$8845.0000` (alternate optimum: 5 pattern vars differ, same 61 bars) | `0.00e+0` / `0.00e+0` / `0.00e+0` | **Full MILP VIPR v1.1 Certified**: `RTP range [8845, 8845]`, `SOL` verified (`sol0 = 8845`), `206 DER` steps, `0` DER errors, `0` undischarged assumptions |
+| `06-multiload-foundry-blend-milp.mps` | `$12799.577278` | `$12799.577278` (0 vars differ vs HiGHS) | `7.07e-14` / `0.00e+0` / `0.00e+0` | **Primal `.sol` Verified + Root-LP VIPR Bound Certified**: `RTP range [12521.6809, inf]`, `SOL=[]`, `1 DER` step, `0` DER errors, `0` undischarged assumptions (`proves_exact_opt = false`; full B&B tree proof is not encoded in the current `.vipr`) |
 
 > Note: Per Roshan Singh's confirmation (2026-12-11), presolve and multi-node cuts fall back to the root safe dual bound in Rudra v7.5's current VIPR logger; full multi-node B&B VIPR tree emission is planned for a future Rudra release.
 
@@ -46,7 +48,7 @@ Audited from the raw `.mps` files using independent Python `fractions.Fraction` 
 
 ---
 
-## Artifact Integrity (`SHA256SUMS.txt` vs. Internal Seal)
+## Artifact Integrity
 
 Standard file-level SHA-256 digests for all six Rudra deliverables are published in [`results/rudra/SHA256SUMS.txt`](./results/rudra/SHA256SUMS.txt) and enforced by `verify_vipr.py`.
 
