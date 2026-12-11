@@ -1,5 +1,7 @@
 # Open Industrial LP Benchmarks
 
+[中文](./README.zh-CN.md) · [Why This Repo Exists](#why-this-repo-exists) · [Benchmark Results](#benchmark-results) · [v2-milp](#v2-milp-industrial-milp--vipr-v11-audit-suite) · [Run Online or Locally](#run-online-or-locally)
+
 [![LP Benchmark Cross-Check](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml/badge.svg)](https://github.com/GPSX-LAB/open-industrial-lp-benchmarks/actions/workflows/benchmark.yml)
 [![Live Browser Runner](https://img.shields.io/badge/Live_Runner-GitHub_Pages-1f6feb)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](./LICENSE)
