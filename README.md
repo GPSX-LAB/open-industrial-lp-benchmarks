@@ -7,24 +7,24 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/JS_Simplex-Zero_Dependencies-30363d)](./benchmarks/simplex-core.mjs)
 
-> **Try it in your browser (no install):** [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [在线运行 (中文版)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html). Load all 5 JSON datasets, inspect binding constraints and slack, browse the 5-slide visual walkthroughs, or edit material costs and bounds locally in your browser tab.
+> **Try it in your browser (no install):** [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [在线运行 (中文版)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html) · [Coal H5 Demo](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/coal-h5.html). Load all 5 JSON datasets and inspect binding constraints and slack. Browse 5-slide visual walkthroughs, or edit material costs and bounds locally in your browser.
 
 ---
 
 ## What It Is
 
-**Open Industrial LP Benchmarks** is an open test suite for industrial least-cost blending and cutting optimization. It packages 5 real-world factory linear programming (LP) datasets (foundry metallurgy, coal blending, ready-mix concrete, animal feed, and 1D bar cutting) and 2 discrete shift-schedule mixed-integer linear programming (MILP) instances, cross-checking Python **SciPy HiGHS** against a standalone 2-Phase Simplex solver written in plain JavaScript (`benchmarks/simplex-core.mjs`).
+**Open Industrial LP Benchmarks** is an open test suite that replaces opaque Excel Solver sheets for factory blending and cutting. It includes 5 continuous LP datasets (foundry, coal, concrete, feed, CNC) and 2 discrete shift-schedule MILP instances. Every dataset cross-checks Python **SciPy HiGHS** against a plain JavaScript 2-Phase Simplex solver (`benchmarks/simplex-core.mjs`).
 
 ---
 
 ## Why Use It
 
-This repo came out of working sessions with steel plants, coking plants, and engineering design institutes. Across those plants, daily material blending still ran in Excel Solver workbooks, where two limits showed up quickly when scrap, alloy, or seam assays changed:
+This repo came out of working sessions with steel plants, coking plants, and engineering design institutes. Across those plants, daily material blending ran in Excel Solver workbooks. Two limits showed up quickly when scrap, alloy, or seam assays changed:
 
 - **Silent infeasibility**: spreadsheets report no feasible mix without showing which bound locked the system.
 - **Data boundary rules**: many plants cannot send raw-material prices or proprietary formulations to a cloud API or load large WASM binaries behind strict shop-floor proxies.
 
-For single-plant formulations with 6 to 25 materials, a plain JS 2-Phase Simplex solver using Bland's anti-cycling rule runs directly inside the browser tab. It requires no external packages and makes no network requests.
+For single-plant formulations with 6 to 25 materials, a plain JS 2-Phase Simplex solver runs inside the browser tab. It uses Bland's anti-cycling rule, needs zero external packages, and makes no network requests.
 
 ---
 
@@ -40,7 +40,7 @@ For single-plant formulations with 6 to 25 materials, a plain JS 2-Phase Simplex
 
 ## What Is Working Today
 
-- **5/5 LP Parity Gate Verified**: All 5 JSON datasets under `datasets/` match SciPy HiGHS within `3.39e-16` max objective relative difference and `<= 4.55e-13` max constraint violation in local and GitHub Actions CI runs.
+- **5/5 LP Parity Gate Verified**: All 5 JSON datasets under `datasets/` match SciPy HiGHS within `3.39e-16` max objective relative difference. Max constraint violation stays within `4.55e-13` in local and GitHub Actions CI runs.
 - **2/2 MILP Instances & Exact-Rational Auditor**: `v2-milp/benchmarks/solve_milp_highs.py` and `v2-milp/benchmarks/verify_vipr.py` validate `.mps` formulations, primal `.sol` residuals, and VIPR v1.1 proof artifacts.
 - **Zero-Install Browser Runner**: Hosted on [GitHub Pages](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) (English and [Chinese](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html)) with 50x timing runs and interactive 5-slide visual briefs.
 - **CI Cross-Check Workflow**: Every push and pull request to `main` runs `.github/workflows/benchmark.yml` to verify v1 LP parity, v2 MILP solves, VIPR audits, and Pages bundle assembly.
@@ -67,7 +67,7 @@ flowchart LR
 
 ## Benchmark Results
 
-Measured locally over 50 timed iterations per dataset after one warm-up run. Both scripts solve the exact same JSON matrices under [`datasets/`](./datasets):
+Measured locally over 50 timed iterations per dataset after one warm-up run. Both scripts solve the exact same JSON matrices under [`datasets/`](./datasets). Reference timings below come from [`results/highs-results.json`](./results/highs-results.json) and [`results/benchmark-summary.json`](./results/benchmark-summary.json); actual latency varies by CPU, Node.js, and SciPy version.
 
 | Dataset | Standard | Size | HiGHS Optimal | JS Simplex Optimal | Rel. Diff | JS Pivots | JS Median ms | HiGHS Median ms |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -77,7 +77,7 @@ Measured locally over 50 timed iterations per dataset after one warm-up run. Bot
 | `04-feed-broiler-grower` | NRC Broiler Grower | 8 × 21 | `$334.8679/t` | `$334.8679/t` | `3.39e-16` | 22 | `0.039` | `0.175` |
 | `05-cnc-bar-cutting-patterns` | 1D Gilmore–Gomory LP | 11 × 15 | `$8825.8681/batch` | `$8825.8681/batch` | `0.00e+0` | 10 | `0.017` | `0.143` |
 
-On small matrices with 6 to 11 variables, `scipy.optimize.linprog` spends ~0.15 ms in Python-to-C++ array marshaling, while the V8 JS tableau completes 9 to 22 pivots in-heap. Max constraint violation across all five optimal solutions is `<= 4.55e-13`, and max objective relative difference against SciPy HiGHS is `3.39e-16`.
+On 6-to-11 variable matrices, `scipy.optimize.linprog` spends ~0.15 ms in Python-to-C++ array marshaling. The V8 JS tableau completes 9 to 22 pivots in-heap. Max constraint violation across all five optimal solutions is `<= 4.55e-13`, and max objective relative difference against SciPy HiGHS is `3.39e-16`.
 
 <details>
 <summary>Preview 5-Slide Visual Briefs (click to expand)</summary>
@@ -98,7 +98,7 @@ Full 5-slide interactive carousels for all five benchmarks are available in the 
 
 ## v2-milp: Industrial MILP & VIPR v1.1 Audit Suite
 
-Two anonymized mixed-integer linear programming (MILP) extensions under [`v2-milp/`](./v2-milp/README.md) model discrete plant shift decisions in standard MPS format (`INTORG`/`INTEND`, `LI`/`UI`/`BV` bounds) and cross-check **SciPy HiGHS** (`scipy.optimize.milp`) against the **Rudra C++20 Engine** ([`rudra-core-infra/Rudra-Engine-Benchmarks`](https://github.com/rudra-core-infra/Rudra-Engine-Benchmarks)):
+Two anonymized MILP extensions under [`v2-milp/`](./v2-milp/README.md) model discrete plant shift decisions in standard MPS format (`INTORG`/`INTEND`, `LI`/`UI`/`BV` bounds). They cross-check **SciPy HiGHS** (`scipy.optimize.milp`) against the **Rudra C++20 Engine** ([`rudra-core-infra/Rudra-Engine-Benchmarks`](https://github.com/rudra-core-infra/Rudra-Engine-Benchmarks)):
 
 | Instance | Size (Vars / Int+Bin / Rows) | LP Relaxation | MILP Optimum | Exact-Rational Audit Status (`verify_vipr.py`) |
 | :--- | :---: | :---: | :---: | :--- |
@@ -118,7 +118,7 @@ python3 v2-milp/benchmarks/verify_vipr.py
 
 ### Option 1: Run Online in Your Browser
 
-Open the **[Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)** hosted on GitHub Pages to run single solves, 50x timing passes, slack and binding-constraint audits, and cost or bound sensitivity edits directly in your browser with zero setup.
+Open the **[Live Benchmark Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)** hosted on GitHub Pages with zero setup. Run single solves, 50x timing passes, slack audits, and cost or bound edits directly in your browser.
 
 ### Option 2: Reproduce Locally
 
@@ -149,7 +149,7 @@ node benchmarks/solve_js_simplex.mjs
 │   ├── solve_js_simplex.mjs   # Node 50x benchmark & cross-validation script
 │   └── solve_highs.py         # Python SciPy HiGHS reference solver
 ├── datasets/                  # 5 MIT-licensed industrial LP problem JSONs
-├── docs/                      # Static UI (English index.html + Chinese zh.html + 5-slide assets)
+├── docs/                      # Static UI (index.html, zh.html, coal-h5.html, and 5-slide assets)
 ├── results/                   # Reference JSON outputs from HiGHS and JS Simplex
 ├── scripts/
 │   └── build-pages.sh         # Assembles _site/ bundle for local preview or Pages deploy

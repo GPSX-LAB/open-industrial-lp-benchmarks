@@ -7,31 +7,31 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-3fb950.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/JS_Simplex-Zero_Dependencies-30363d)](./benchmarks/simplex-core.mjs)
 
-> **免安装在线试用：** [中文在线运行页](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html) · [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)。直接在浏览器里加载全部 5 组 JSON 算例、查看紧约束与松弛余量、浏览 5 页图解，或在本地修改原料单价与指标上下限重算。
+> **免安装在线试用：** [中文在线运行页](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html) · [Live Runner (English)](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/) · [电厂配煤 H5 示范版](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/coal-h5.html)。在浏览器加载全部 5 组 JSON 算例，查看紧约束与松弛余量。支持翻阅 5 页图解，或在本地修改单价与限值重算。
 
 ---
 
 ## 项目是什么
 
-**Open Industrial LP Benchmarks** 是一套面向工业配料与下料降本的开源基准测试集。仓库包含 5 个工厂线性规划（LP）算例（铸造配料、动力煤掺配、商混配比、肉鸡饲料配方、一维棒材套裁）以及 2 个离散班次排产混合整数规划（MILP）算例，把 Python **SciPy HiGHS** 的求解结果和纯 JavaScript 实现的两阶段单纯形求解器（`benchmarks/simplex-core.mjs`）逐项对拍。
+**Open Industrial LP Benchmarks** 是一套面向工业配料与下料降本的开源基准测试集，用来替代不透明的 Excel 规划求解表。仓库包含 5 个工厂线性规划（LP）算例（铸造、配煤、商混、饲料、棒材下料）与 2 个离散班次排产 MILP 算例。每个算例均将 Python **SciPy HiGHS** 的解与纯 JS 两阶段单纯形求解器（`benchmarks/simplex-core.mjs`）逐项对拍。
 
 ---
 
 ## 有什么用
 
-这套测试集来自与钢厂、焦化厂和工程设计院的实际交流。很多工厂每天仍在用 Excel 规划求解表算配料，一旦废钢、合金或煤质化验波动，表格很快会卡在两个问题上：
+这套测试集来自与钢厂、焦化厂和工程设计院的实际交流。不少工厂仍在用 Excel 规划求解表算配料。一旦废钢、合金或煤质化验波动，表格容易卡在两个问题上：
 
 - **无解时只报错不指路**：表格只提示找不到可行解，看不出是哪一项成分上下限把配方锁死了。
 - **车间数据边界要求高**：工厂的原料采购价、炉料配方与化验单不能发往云端 API，内网机也往往无法加载体积较大的 WASM 包。
 
-对于单厂常见的 6 到 25 种原料配比问题，使用 Bland 反循环规则的纯 JS 两阶段单纯形法可以直接跑在浏览器标签页内存里，零外部依赖、零网络请求。
+面对 6 到 25 种原料的单厂配比，纯 JS 两阶段单纯形法可直接跑在浏览器内存里。它采用 Bland 反循环规则，零外部依赖，且不发任何网络请求。
 
 ---
 
 ## 能实现什么
 
 - **跑通 5 大工业降本算例**：覆盖铸造铁水配料、电厂动力煤掺配、商混配合比、饲料最低成本配方与 6000 mm 不锈钢棒材下料。
-- **定位紧约束与松弛余量**：算完直接列出哪项化学成分、强度、营养指标或库存上限卡住了最低成本，方便工艺员调整原料或限值。
+- **定位紧约束与松弛余量**：算完直接列出卡住最低成本的成分、强度、营养或库存上限，方便工艺员微调。
 - **在浏览器本地改价试算**：打开 GitHub Pages 演示页即可修改单价和上下限并毫秒级重算，数据不离开本地标签页。
 - **用 SciPy HiGHS 对拍纯 JS 求解器**：在本地 Node.js 与 Python 环境一键验证目标成本与约束残差。
 - **核验离散排产 MILP 与数学证明**：在 `v2-milp/` 下用独立有理数校验脚本核对整根下料、多炉次排班解及 VIPR v1.1 证明文件。
@@ -67,7 +67,7 @@ flowchart LR
 
 ## 基准测试结果
 
-以下数据在本地对 [`datasets/`](./datasets) 下同一批 JSON 矩阵各预热 1 次后连续测速 50 次取中位数：
+以下数据在本地对 [`datasets/`](./datasets) 下同一批 JSON 矩阵各预热 1 次后连续测速 50 次取中位数。参考成绩来自 [`results/highs-results.json`](./results/highs-results.json) 与 [`results/benchmark-summary.json`](./results/benchmark-summary.json)，实际耗时随运行主机 CPU、Node.js 与 SciPy 版本变化：
 
 | 数据集 | 参考标准 | 矩阵规模 | HiGHS 最优解 | JS 单纯形最优解 | 相对误差 | JS 迭代步 | JS 中位耗时 ms | HiGHS 中位耗时 ms |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -77,7 +77,7 @@ flowchart LR
 | `04-feed-broiler-grower` | NRC Broiler Grower | 8 × 21 | `$334.8679/t` | `$334.8679/t` | `3.39e-16` | 22 | `0.039` | `0.175` |
 | `05-cnc-bar-cutting-patterns` | 1D Gilmore–Gomory LP | 11 × 15 | `$8825.8681/batch` | `$8825.8681/batch` | `0.00e+0` | 10 | `0.017` | `0.143` |
 
-在 6 到 11 个变量的小规模矩阵上，`scipy.optimize.linprog` 在 Python 到 C++ 数组封送阶段约耗时 0.15 ms，而 V8 中的 JS 单纯形表在内存内完成 9 到 22 次主元变换即可收敛。5 个最优解的最大约束残差 `<= 4.55e-13`，与 SciPy HiGHS 的最大目标值相对偏差为 `3.39e-16`。
+在 6 至 11 变量矩阵上，`scipy.optimize.linprog` 在 Python 到 C++ 数组封送约耗时 0.15 ms。V8 中的 JS 单纯形表在内存完成 9 至 22 次主元变换即可收敛。5 个最优解最大约束残差 `<= 4.55e-13`，相对误差上限 `3.39e-16`。
 
 <details>
 <summary>展开查看 5 大行业方案图解预览</summary>
@@ -105,7 +105,7 @@ flowchart LR
 | [`05-cnc-bar-cutting-milp.mps`](./v2-milp/datasets/05-cnc-bar-cutting-milp.mps) | 11 / 11 / 4 | `$8825.8681` | `$8845.0000`（`+0.22%`） | **完整 MILP VIPR v1.1 认证通过**：`RTP [8845, 8845]`，`206` 步推理，`0` 错误；备选最优解 `.sol` 残差 `0.00e+0` |
 | [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773`（`+2.22%`） | **原始解 `.sol` 验证通过**（行残差 `7.07e-14`，整数/界残差 `0.00e+0`）+ **根节点 LP 下界 VIPR 认证**（`RTP [12521.6809, inf]`，`1` 步推理） |
 
-两组求解耗时均明确标注了运行主机与采集方式（`Apple M4` 上 Python `scipy.optimize.milp` 20 次中位数 vs Rudra 自报 AMD Ryzen 5 8600G 单次 `elapsed_ms`），不做跨机加速比折算；标准文件级校验和见 [`v2-milp/results/rudra/SHA256SUMS.txt`](./v2-milp/results/rudra/SHA256SUMS.txt)。
+两组耗时分别记录自不同主机与运行方式，不做跨机加速比折算。HiGHS 采集于 `Apple M4` 20 次中位数，Rudra 为自报 AMD Ryzen 5 8600G 单次 `elapsed_ms`。文件级校验和见 [`v2-milp/results/rudra/SHA256SUMS.txt`](./v2-milp/results/rudra/SHA256SUMS.txt)。
 
 ```bash
 python3 v2-milp/benchmarks/solve_milp_highs.py
@@ -118,7 +118,7 @@ python3 v2-milp/benchmarks/verify_vipr.py
 
 ### 方式一：浏览器在线运行
 
-直接打开托管在 GitHub Pages 的 **[中文在线运行页](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html)**（或 [English Live Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)），即可零配置执行单次求解、50 次测速、松弛变量分析及成本与边界敏感性修改。
+打开托管在 GitHub Pages 的 **[中文在线运行页](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/zh.html)** 或 [English Live Runner](https://gpsx-lab.github.io/open-industrial-lp-benchmarks/)。无需本地安装即可跑单次求解、50 次测速、松弛变量分析及成本与限值试算。
 
 ### 方式二：本地复现
 
@@ -149,7 +149,7 @@ node benchmarks/solve_js_simplex.mjs
 │   ├── solve_js_simplex.mjs   # Node 50 次测速与交叉验证脚本
 │   └── solve_highs.py         # Python SciPy HiGHS 参考求解脚本
 ├── datasets/                  # 5 个 MIT 协议工业 LP 数据集 JSON
-├── docs/                      # 静态界面（英文 index.html + 中文 zh.html + 5 页图解资源）
+├── docs/                      # 静态界面（index.html、zh.html、coal-h5.html 与 5 页图解资源）
 ├── results/                   # HiGHS 与 JS 单纯形参考输出 JSON
 ├── scripts/
 │   └── build-pages.sh         # 组装 _site/ 静态包供本地预览或 Pages 发布
