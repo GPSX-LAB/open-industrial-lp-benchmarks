@@ -103,7 +103,7 @@ flowchart LR
 | 算例 | 规模（总变量 / 整数+布尔 / 约束行） | LP 松弛下界 | MILP 最优解 | 精确有理数审计状态 |
 | :--- | :---: | :---: | :---: | :--- |
 | [`05-cnc-bar-cutting-milp.mps`](./v2-milp/datasets/05-cnc-bar-cutting-milp.mps) | 11 / 11 / 4 | `$8825.8681` | `$8845.0000`（`+0.22%`） | **完整 MILP VIPR v1.1 认证通过**：`RTP [8845, 8845]`，`206` 步推理，`0` 错误；备选最优解 `.sol` 残差 `0.00e+0` |
-| [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773`（`+2.22%`） | **原始解 `.sol` 验证通过**（行残差 `7.07e-14`，整数/界残差 `0.00e+0`）+ **根节点 LP 下界 VIPR 认证**（`RTP [12521.6809, inf]`，`1` 步推理） |
+| [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773`（`+2.22%`） | **完整 MILP VIPR v1.1 认证通过**：`RTP [4394530065/343334, 4394530065/343334]`，`501` 步推理，`0` 错误；`.sol` 行残差 `3.02e-14`，整数/界残差 `0.00e+0` |
 
 两组耗时分别记录自不同主机与运行方式，不做跨机加速比折算。HiGHS 采集于 `Apple M4` 20 次中位数，Rudra 为自报 AMD Ryzen 5 8600G 单次 `elapsed_ms`。文件级校验和见 [`v2-milp/results/rudra/SHA256SUMS.txt`](./v2-milp/results/rudra/SHA256SUMS.txt)。
 

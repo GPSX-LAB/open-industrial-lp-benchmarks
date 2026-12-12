@@ -103,7 +103,7 @@ Two anonymized MILP extensions under [`v2-milp/`](./v2-milp/README.md) model dis
 | Instance | Size (Vars / Int+Bin / Rows) | LP Relaxation | MILP Optimum | Exact-Rational Audit Status (`verify_vipr.py`) |
 | :--- | :---: | :---: | :---: | :--- |
 | [`05-cnc-bar-cutting-milp.mps`](./v2-milp/datasets/05-cnc-bar-cutting-milp.mps) | 11 / 11 / 4 | `$8825.8681` | `$8845.0000` (`+0.22%`) | **Full MILP VIPR v1.1 Certified** (`RTP [8845, 8845]`, `206 DER` steps, `0` errors; alternate optimal `.sol` at `0.00e+0` residuals) |
-| [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773` (`+2.22%`) | **Primal `.sol` Verified** (`7.07e-14` row residual, `0.00e+0` bound/int) + **Root-LP VIPR Bound Certified** (`RTP [12521.6809, inf]`, `1 DER` step) |
+| [`06-multiload-foundry-blend-milp.mps`](./v2-milp/datasets/06-multiload-foundry-blend-milp.mps) | 45 / 24 / 75 | `$12521.6809` | `$12799.5773` (`+2.22%`) | **Full MILP VIPR v1.1 Certified** (`RTP [4394530065/343334, 4394530065/343334]`, `501 DER` steps, `0` errors; `.sol` at `3.02e-14` row residual, `0.00e+0` bound/int) |
 
 Timing numbers are recorded with explicit host boundaries (`Apple M4` Python `scipy.optimize.milp` 20-run median vs. Rudra self-reported AMD Ryzen 5 8600G `elapsed_ms`), without cross-machine speedup extrapolation. Standard file-level checksums are published in [`v2-milp/results/rudra/SHA256SUMS.txt`](./v2-milp/results/rudra/SHA256SUMS.txt).
 

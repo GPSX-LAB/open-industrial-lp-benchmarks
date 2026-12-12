@@ -30,9 +30,9 @@ Audited from the raw `.mps` files using independent Python `fractions.Fraction` 
 | Instance | HiGHS MILP Opt | Rudra `.sol` Exact Obj | `.sol` Max Residuals (Row / Bnd / Int) | VIPR v1.1 Audit Scope & Result |
 | :--- | :---: | :---: | :---: | :--- |
 | `05-cnc-bar-cutting-milp.mps` | `$8845.0000` | `$8845.0000` (alternate optimum: 5 pattern vars differ, same 61 bars) | `0.00e+0` / `0.00e+0` / `0.00e+0` | **Full MILP VIPR v1.1 Certified**: `RTP range [8845, 8845]`, `SOL` verified (`sol0 = 8845`), `206 DER` steps, `0` DER errors, `0` undischarged assumptions |
-| `06-multiload-foundry-blend-milp.mps` | `$12799.577278` | `$12799.577278` (0 vars differ vs HiGHS) | `7.07e-14` / `0.00e+0` / `0.00e+0` | **Primal `.sol` Verified + Root-LP VIPR Bound Certified**: `RTP range [12521.6809, inf]`, `SOL=[]`, `1 DER` step, `0` DER errors, `0` undischarged assumptions (`proves_exact_opt = false`; full B&B tree proof is not encoded in the current `.vipr`) |
+| `06-multiload-foundry-blend-milp.mps` | `$12799.577278` | `$12799.577278` (0 vars differ vs HiGHS) | `3.02e-14` / `0.00e+0` / `0.00e+0` | **Full MILP VIPR v1.1 Certified**: `RTP range [4394530065/343334, 4394530065/343334]` (`= 12799.577278`), `SOL` verified (`sol0`), `501 DER` steps (incl. 59 Farkas-infeasible branches), `0` DER errors, `0` undischarged assumptions |
 
-> Note: Per Roshan Singh (2026-12-11), presolve and multi-node cuts fall back to the root safe dual bound in Rudra v7.5. Full multi-node B&B VIPR tree emission is planned for a future Rudra release.
+> Note (2026-12-11 update): Roshan Singh supplied a patched multi-node B&B VIPR v1.1 certificate and refreshed `.sol` for `06-foundry`, upgrading both instances to full MILP optimality certification. The accompanying `06-multiload-foundry-blend-milp.json` retains the initial Rudra v7.5 run metadata (`vipr_der_steps: 1` and original BAM #5 seal `7cad6ea3...`) because the patch bundle refreshed `.sol` and `.vipr` only.
 
 ---
 
@@ -52,7 +52,7 @@ Audited from the raw `.mps` files using independent Python `fractions.Fraction` 
 
 Standard file-level SHA-256 digests for all six Rudra deliverables are published in [`results/rudra/SHA256SUMS.txt`](./results/rudra/SHA256SUMS.txt) and enforced by `verify_vipr.py`.
 
-The `bam5_sha256_merkle_seal` field inside Rudra's `.json` outputs (`8ce8e4e1...` and `7cad6ea3...`) is an **internal solver Merkle seal**. It is not the SHA-256 digest of any standalone `.json`, `.sol`, or `.vipr` file.
+The `bam5_sha256_merkle_seal` field inside Rudra's `.json` and `.sol` outputs (`8ce8e4e1...` and `7cad6ea3...` in `.json`; updated `184fd369...` in the refreshed `06-foundry` `.sol`) is an **internal solver Merkle seal**. It is not the SHA-256 digest of any standalone `.json`, `.sol`, or `.vipr` file.
 
 ---
 

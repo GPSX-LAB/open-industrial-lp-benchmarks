@@ -363,6 +363,15 @@ def verify_vipr(vipr_path: Path, mps: dict) -> dict:
                 }
             )
         elif rtype == "uns":
+            def is_absurd(c: dict) -> bool:
+                if c["vec"]:
+                    return False
+                if c["sense"] == "G":
+                    return c["rhs"] > 0
+                if c["sense"] == "L":
+                    return c["rhs"] < 0
+                return c["rhs"] != 0
+
             i1, a1, i2, a2 = int(reason[1]), int(reason[2]), int(reason[3]), int(reason[4])
             c1, c2 = constraints[i1], constraints[i2]
             ca1, ca2 = constraints[a1], constraints[a2]
@@ -377,12 +386,12 @@ def verify_vipr(vipr_path: Path, mps: dict) -> dict:
                     or (ca1["sense"] == "G" and ca2["sense"] == "L" and ca1["rhs"] - ca2["rhs"] == 1)
                 )
             )
-            b1_ok = (
+            b1_ok = is_absurd(c1) or (
                 c1["vec"] == lhs_vec
                 and c1["sense"] == sense
                 and ((c1["rhs"] >= rhs_val) if sense == "G" else (c1["rhs"] <= rhs_val))
             )
-            b2_ok = (
+            b2_ok = is_absurd(c2) or (
                 c2["vec"] == lhs_vec
                 and c2["sense"] == sense
                 and ((c2["rhs"] >= rhs_val) if sense == "G" else (c2["rhs"] <= rhs_val))
@@ -486,11 +495,11 @@ def main() -> int:
     highs_map = {inst["file"]: inst for inst in highs_data["instances"]}
 
     cases = [
-        ("05-cnc-bar-cutting-milp", True),
-        ("06-multiload-foundry-blend-milp", False),
+        ("05-cnc-bar-cutting-milp", Fraction(8845), "alternate optimal .sol"),
+        ("06-multiload-foundry-blend-milp", Fraction(4394530065, 343334), "matches HiGHS vector"),
     ]
 
-    for stem, require_exact_opt in cases:
+    for stem, expected_rtp_exact, cert_note in cases:
         mps_file = f"{stem}.mps"
         print(f"\n=== 2. EXACT-RATIONAL AUDIT: {mps_file} ===")
         mps = parse_mps(DATASETS_DIR / mps_file)
@@ -550,21 +559,17 @@ def main() -> int:
         if not vipr_audit["proves_lb"]:
             failures.append(f"{stem}: VIPR failed to prove lower bound")
 
-        if require_exact_opt:
-            if vipr_audit["rtp_lb_exact"] != Fraction(8845) or vipr_audit["rtp_ub_exact"] != Fraction(8845):
-                failures.append(
-                    f"{stem}: expected RTP [8845, 8845], got [{vipr_audit['rtp_lb_exact']}, {vipr_audit['rtp_ub_exact']}]"
-                )
-            if not vipr_audit["proves_exact_opt"]:
-                failures.append(f"{stem}: expected proves_exact_opt=True")
-            print("  [CERT SCOPE] Full MILP VIPR v1.1 Certified ([8845, 8845], alternate optimal .sol).")
-        else:
-            if vipr_audit["rtp_lb_exact"] is None or vipr_audit["rtp_lb_exact"] < Fraction("12521.68"):
-                failures.append(f"{stem}: unexpected root-LP VIPR bound {vipr_audit['rtp_lb_exact']}")
-            print(
-                "  [CERT SCOPE] Primal .sol Verified + Root-LP VIPR Bound Certified "
-                "(full B&B optimality proof not encoded in current .vipr)."
+        if vipr_audit["rtp_lb_exact"] != expected_rtp_exact or vipr_audit["rtp_ub_exact"] != expected_rtp_exact:
+            failures.append(
+                f"{stem}: expected RTP [{expected_rtp_exact}, {expected_rtp_exact}], "
+                f"got [{vipr_audit['rtp_lb_exact']}, {vipr_audit['rtp_ub_exact']}]"
             )
+        if not vipr_audit["proves_exact_opt"]:
+            failures.append(f"{stem}: expected proves_exact_opt=True")
+        print(
+            f"  [CERT SCOPE] Full MILP VIPR v1.1 Certified "
+            f"([{expected_rtp_exact}, {expected_rtp_exact}], {cert_note})."
+        )
 
     if failures:
         print("\nAUDIT FAILED:", file=sys.stderr)
